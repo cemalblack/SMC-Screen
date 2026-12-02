@@ -944,7 +944,7 @@
     </div>
   </div>
 
-  <!-- TAM EKRAN ÇEKMECE / POP-UP: TÜM BIST 30 HİSSELERİ (ALARM/PUSU ÜSTTE + A-Z) -->
+  <!-- TAM EKRAN ÇEKMECE / POP-UP: TÜM BIST 30 HİSSELERİ (AKTİF AL/SAT ÜSTTE + A-Z) -->
   <div id="tumuCekmece" class="tumu-cekmece" aria-hidden="true">
     <div id="tumuCekmeceUst" class="tumu-cekmece-ust">
       <div class="ozet-cekmece-ust-cubuk">
@@ -953,7 +953,7 @@
       <div class="ozet-baslik-satir">
         <div class="tumu-baslik-grup">
           <div id="tumuAnaBaslik" class="tumu-ana-baslik">📊 BIST 30 Tümü</div>
-          <div id="tumuAltBilgi" class="tumu-alt-bilgi">Alarm / Pusu üstte • Diğerleri A–Z</div>
+          <div id="tumuAltBilgi" class="tumu-alt-bilgi">Aktif AL / SAT üstte • Diğerleri A–Z</div>
         </div>
         <div class="ozet-buton-grup" style="gap: 9px;">
           <button type="button" class="ozet-btn ozet-btn-boyut kart-boyut-btn" onclick="kartYaziBoyutuDegistir(event)">Aa</button>
@@ -1338,50 +1338,26 @@
       return `<div class="viop-makas-satir">${htmlGuvenliYap(kayit.makasOzet)}</div>`;
     }
 
-    // Hisseyi Alarm / Pusu önceliğine göre sınıflandırır:
-    // seviye 1: Onaylı Giriş / Kopuş (🔥 A+ BOS, 🎯 ONAYLI PUSU, 🎯 AL-/SAT- formasyon)
-    // seviye 2: Diğer Çekirdek Alarmlar (⚡ Hacimli BOS, Pusu Adayı, 🛡️/💎 ALARM-3)
-    // seviye 3: Pusu Bölgesinde Bekleyenler (⏳ Pusu(L/S) veya 🛡️[Emilim])
+    // Hisseyi yalnızca net AL / SAT sinyallerine göre sınıflandırır (Pusu / hazırlık gürültüsü yok):
+    // seviye 1: Çift Kapılı Net AL / SAT Sinyali (Duvardan Dönüş, Sıkışma Kırılımı veya Kurumsal Kırılım)
     // seviye 9: Diğer Hisseler (Alfabetik A-Z grubu)
     function hisseAlarmPusuSiniflandir(h) {
-      const pusuStr = String(h.pusu || "").trim();
+      const sinyalStr = String(h.pusu || "").trim();
       const alarmStr = String(h.alarmMetin || "").trim();
-      const anaYonStr = String(h.anaYon || "").trim();
-      const aPlusMu = /A\+\s*KURUMSAL\s*BOS|🔥/i.test(alarmStr) || anaYonStr.includes("🔥");
-      const onayliFormasyonMu = pusuStr.startsWith("🎯") || /ALARM-1\s*\[ONAYLI\s*PUSU\]/i.test(alarmStr);
-      const digerAlarmMi = Boolean(h.alarmVarMi) || /ALARM-[123]/i.test(alarmStr) || anaYonStr.includes("⚡");
-      const pusuBekleyenMi = pusuStr.startsWith("⏳") || pusuStr.includes("[Emilim]");
+      const birlesik = `${sinyalStr} ${alarmStr}`;
 
-      const shortYonMu = /SHORT|SAT-|Pusu\(S\)|↘/i.test(`${alarmStr} ${pusuStr} ${anaYonStr}`);
-      const longYonMu  = /LONG|AL-|Pusu\(L\)|↗/i.test(`${alarmStr} ${pusuStr} ${anaYonStr}`);
+      const netAlMi  = /^🟢\s*AL\b/i.test(sinyalStr)  || /🟢\s*AL\s*\[KAPI/i.test(alarmStr);
+      const netSatMi = /^🔴\s*SAT\b/i.test(sinyalStr) || /🔴\s*SAT\s*\[KAPI/i.test(alarmStr);
 
-      if (aPlusMu || onayliFormasyonMu) {
-        const kisaRozet = aPlusMu ? "🔥 A+ BOS" : "🎯 PUSU";
+      if (netAlMi || netSatMi) {
+        const altTur = /DÖNÜŞ/i.test(birlesik) ? "DÖNÜŞ" : (/SIKIŞMA/i.test(birlesik) ? "SIKIŞMA" : "KIRILIM");
+        const kisaRozet = netSatMi ? `🔴 SAT · ${altTur}` : `🟢 AL · ${altTur}`;
         return {
           ustGrupMu: true,
           seviye: 1,
           rozetMetin: kisaRozet,
-          rozetSinif: shortYonMu && !longYonMu ? "durum-asat" : "durum-aplus",
-          cerceve: shortYonMu && !longYonMu ? "cerceve-short-sinyal" : "cerceve-pozitif"
-        };
-      }
-      if (digerAlarmMi) {
-        const kisaRozet = /EMİLİM/i.test(alarmStr) ? "🛡️ EMİLİM" : (/ALARM-2/i.test(alarmStr) || anaYonStr.includes("⚡") ? "⚡ BOS" : "🚨 ALARM");
-        return {
-          ustGrupMu: true,
-          seviye: 2,
-          rozetMetin: kisaRozet,
-          rozetSinif: "durum-pusu",
-          cerceve: "cerceve-uyari"
-        };
-      }
-      if (pusuBekleyenMi) {
-        return {
-          ustGrupMu: true,
-          seviye: 3,
-          rozetMetin: pusuStr.includes("[Emilim]") ? "🛡️ EMİLİM" : "⏳ PUSU",
-          rozetSinif: "durum-pusu",
-          cerceve: "cerceve-uyari"
+          rozetSinif: netSatMi ? "durum-asat" : "durum-aplus",
+          cerceve: netSatMi ? "cerceve-short-sinyal" : "cerceve-pozitif"
         };
       }
       return {
@@ -1664,8 +1640,12 @@
             const degisimHtml = gunlukDegisimHtmlUret(g.fiyat, kartIdx);
             const onsFiyatEk = isOns ? onsDolarFiyatAyikla(g.fiyat) : "";
             const icRenk = icDalgaRenkSinifi(g.icDalga);
-            const pusuGoster = (g.pusu && g.pusu !== "Nötr" && g.pusu !== "-")
-              ? `<div class="alt-bilgi-satir">${htmlGuvenliYap(g.pusu)}</div>`
+            const hamAnaSinyal = String(g.pusu || "").trim();
+            const anaSinyalRenk = /^🟢\s*AL\b/i.test(hamAnaSinyal) ? "renk-yesil"
+                                : /^🔴\s*SAT\b/i.test(hamAnaSinyal) ? "renk-kirmizi"
+                                : hamAnaSinyal.includes("🛡️") ? "renk-sari" : "";
+            const pusuGoster = (/^(🟢\s*AL|🔴\s*SAT|🛡️)/i.test(hamAnaSinyal))
+              ? `<div class="alt-bilgi-satir ${anaSinyalRenk}">${htmlGuvenliYap(hamAnaSinyal)}</div>`
               : "";
 
             const kartHamZaman = g.zaman || g.sonGuncelleme || (isOns ? veri.onsZaman : (veri.viopZaman || veri.bistZaman)) || veri.zaman || "";
@@ -1724,7 +1704,7 @@
               </div>
               ${degisimHtml}
               <div class="ic-dalga-satir ${icRenk}">${htmlGuvenliYap(p.icDalga || "-")}</div>
-              <div class="alt-bilgi-satir ${nobetciRenk}">${htmlGuvenliYap(temizNobetci || p.pusu || "")}</div>
+              <div class="alt-bilgi-satir ${nobetciRenk}">${htmlGuvenliYap(temizNobetci || (/^(🟢\s*AL|🔴\s*SAT|🛡️)/i.test(String(p.pusu || "").trim()) ? p.pusu : ""))}</div>
             `;
             alan.appendChild(kart);
           });
@@ -1749,8 +1729,12 @@
             const icRenk = icDalgaRenkSinifi(p.icDalga);
             const kzObj = kzAyikla(p);
             const cerceve = cerceveBelirle(p.nobetci, kzObj);
-            const pusuSatir = (p.pusu && p.pusu !== "Nötr" && p.pusu !== "-")
-              ? `<div class="alt-bilgi-satir">${htmlGuvenliYap(p.pusu)}</div>`
+            const hamReSinyal = String(p.pusu || "").trim();
+            const reSinyalRenk = /^🟢\s*AL\b/i.test(hamReSinyal) ? "renk-yesil"
+                               : /^🔴\s*SAT\b/i.test(hamReSinyal) ? "renk-kirmizi"
+                               : hamReSinyal.includes("🛡️") ? "renk-sari" : "";
+            const pusuSatir = (/^(🟢\s*AL|🔴\s*SAT|🛡️)/i.test(hamReSinyal))
+              ? `<div class="alt-bilgi-satir ${reSinyalRenk}">${htmlGuvenliYap(hamReSinyal)}</div>`
               : "";
 
             const kart = document.createElement("div");
@@ -2181,7 +2165,7 @@
           hazirMi: false,
           konumMetin: "",
           baslikMetin: "3 Aylık Konum",
-          html: `<div class="harita-mini-bilgi">3 aylık panoramik konum için Apps Script'te SMC Motor v3.7 kodunu 'Yeni sürüm' olarak dağıtın.</div>`
+          html: `<div class="harita-mini-bilgi">3 aylık panoramik konum için Apps Script'te SMC Motor v4.0 kodunu 'Yeni sürüm' olarak dağıtın.</div>`
         };
       }
 
@@ -2894,16 +2878,23 @@
 
       let altSatirMetin = "";
       let altSatirRenk = "";
-      if (h.alarmMetin) {
-        altSatirMetin = h.alarmMetin;
-        altSatirRenk = /SHORT|SAT-/i.test(h.alarmMetin) ? "renk-kirmizi" : (/LONG|AL-/i.test(h.alarmMetin) ? "renk-yesil" : "renk-sari");
-      } else if (h.pusu && h.pusu !== "Nötr" && h.pusu !== "-") {
-        altSatirMetin = h.pusu;
-        if (h.pusu.startsWith("🎯")) {
-          altSatirRenk = /SAT-/i.test(h.pusu) ? "renk-kirmizi" : "renk-yesil";
-        } else if (h.pusu.startsWith("⏳") || h.pusu.includes("[Emilim]")) {
-          altSatirRenk = "renk-sari";
-        }
+      const hamSinyal = String(h.pusu || "").trim();
+      const hamAlarm  = String(h.alarmMetin || "").trim();
+      if (/^🟢\s*AL\b/i.test(hamSinyal)) {
+        altSatirMetin = hamSinyal;
+        altSatirRenk = "renk-yesil";
+      } else if (/^🔴\s*SAT\b/i.test(hamSinyal)) {
+        altSatirMetin = hamSinyal;
+        altSatirRenk = "renk-kirmizi";
+      } else if (/🟢\s*AL\s*\[KAPI/i.test(hamAlarm)) {
+        altSatirMetin = hamAlarm;
+        altSatirRenk = "renk-yesil";
+      } else if (/🔴\s*SAT\s*\[KAPI/i.test(hamAlarm)) {
+        altSatirMetin = hamAlarm;
+        altSatirRenk = "renk-kirmizi";
+      } else if (hamSinyal.includes("🛡️")) {
+        altSatirMetin = hamSinyal;
+        altSatirRenk = "renk-sari";
       }
 
       const kart = document.createElement("div");
@@ -2942,10 +2933,10 @@
       if (altBilgiEl) {
         if (hisseHamZaman) {
           altBilgiEl.setAttribute("data-zaman", String(hisseHamZaman));
-          altBilgiEl.setAttribute("data-onek", "Alarm / Pusu üstte • A–Z · ");
-          altBilgiEl.textContent = sureMetin ? `Alarm / Pusu üstte • A–Z · ${sureMetin}` : "Alarm / Pusu üstte • A–Z";
+          altBilgiEl.setAttribute("data-onek", "Aktif AL / SAT üstte • A–Z · ");
+          altBilgiEl.textContent = sureMetin ? `Aktif AL / SAT üstte • A–Z · ${sureMetin}` : "Aktif AL / SAT üstte • A–Z";
         } else {
-          altBilgiEl.textContent = "Alarm / Pusu üstte • Diğerleri A–Z";
+          altBilgiEl.textContent = "Aktif AL / SAT üstte • Diğerleri A–Z";
         }
       }
 
@@ -2954,7 +2945,7 @@
       if (!ozet.doGetGuncelMi) {
         const bilgi = document.createElement("div");
         bilgi.className = "nakit-serit";
-        bilgi.textContent = "ℹ️ Tüm hesaplanan BIST 30 hisselerinin listelenmesi için Apps Script'te SMC Motor v3.7 kodunu 'Yeni sürüm' olarak dağıtın.";
+        bilgi.textContent = "ℹ️ Tüm hesaplanan BIST 30 hisselerinin listelenmesi için Apps Script'te SMC Motor v4.0 kodunu 'Yeni sürüm' olarak dağıtın.";
         govdeEl.appendChild(bilgi);
       }
 
@@ -2967,7 +2958,7 @@
       }
 
       if (ozet.alarmPusuGrubu.length > 0) {
-        bolumBasligiEkle(govdeEl, `🎯 Alarm & Pusu Hattındakiler (${ozet.alarmPusuGrubu.length})`, "ilk", "");
+        bolumBasligiEkle(govdeEl, `🎯 Aktif AL / SAT Sinyalleri (${ozet.alarmPusuGrubu.length})`, "ilk", "");
         ozet.alarmPusuGrubu.forEach(item => {
           govdeEl.appendChild(hisseKartiOlustur(item));
         });
@@ -3295,6 +3286,7 @@
   </script>
 </body>
 </html>
+
 
 
 
