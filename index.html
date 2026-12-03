@@ -908,6 +908,305 @@
     body.kart-kademe-2 .hisse-durum-etiket { font-size: 13.4px; padding: 3px 8px; }
     body.kart-kademe-2 .nakit-serit { font-size: 15.8px; }
     body.kart-kademe-2 .viop-makas-satir { font-size: 15px; }
+
+    /* Sağ Kart Aksiyon Grubu (Zikzak + Pozisyon Butonları) */
+    .kart-aksiyon-sag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .poz-aksiyon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background-color 0.14s ease;
+    }
+    .poz-aksiyon-btn:active { transform: scale(0.94); }
+    .poz-ac-btn {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1.2px solid #6ee7b7;
+    }
+    .poz-kapat-btn {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1.2px solid #fca5a5;
+    }
+    .re-sil-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1.2px solid #cbd5e1;
+    }
+    .poz-duzenle-btn {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.2px solid #93c5fd;
+    }
+    .poz-kriter-kutu {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 9px;
+      padding: 7.5px 9.5px;
+      font-size: 11.8px;
+      font-weight: 700;
+      color: #14532d;
+      line-height: 1.38;
+    }
+
+    /* Tümü Ekranı Sıralama Sekmeleri (Günlük % | RS Güç | A-Z) */
+    .tumu-sira-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tumu-sira-btn {
+      flex: 1;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1.2px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 12.2px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .tumu-sira-btn.aktif {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0369a1;
+    }
+
+    /* Bugün Sinyal Verenler - Akıbet Şeridi */
+    .akibet-serit {
+      margin-top: 5px;
+      padding: 5.5px 8px;
+      border-radius: 8px;
+      font-size: 12.2px;
+      font-weight: 800;
+      line-height: 1.32;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .akibet-hedef {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .akibet-stop {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .akibet-suruyor {
+      background: #f0f9ff;
+      color: #075985;
+      border: 1px solid #7dd3fc;
+    }
+    .akibet-alt-seviye {
+      font-size: 11.4px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+    .durum-akibet-hedef   { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .durum-akibet-stop    { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .durum-akibet-suruyor { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+
+    /* Pozisyon Aç / Kapat / RE Sil Modalı */
+    .poz-perde {
+      position: fixed;
+      inset: 0;
+      z-index: 125;
+      background: rgba(15, 23, 42, 0.56);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .poz-perde.acik {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .poz-modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1.6px solid #94a3b8;
+      border-radius: 16px;
+      padding: 13px 14px 14px 14px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.30);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: scale(0.96) translateY(8px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .poz-perde.acik .poz-modal {
+      transform: scale(1) translateY(0);
+    }
+    .poz-modal-ust {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .poz-modal-baslik {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .poz-yon-secici {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .poz-yon-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      border: 1.6px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+    }
+    .poz-yon-btn.aktif-long {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+    .poz-yon-btn.aktif-short {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #b91c1c;
+    }
+    .poz-alan-grup {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .poz-iki-sutun {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .poz-etiket {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .poz-girdi {
+      width: 100%;
+      border: 1.4px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8.5px 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+    }
+    .poz-girdi:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16);
+    }
+    .poz-cip-satir {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .poz-cip-btn {
+      background: #f1f5f9;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .poz-bilgi-kutu {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.8px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.38;
+    }
+    .poz-pin-satir {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12.2px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .poz-pin-degistir {
+      background: none;
+      border: none;
+      color: #0284c7;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .poz-durum-mesaj {
+      font-size: 12.8px;
+      font-weight: 800;
+      padding: 7px 9px;
+      border-radius: 8px;
+      display: none;
+    }
+    .poz-durum-mesaj.hata  { display: block; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .poz-durum-mesaj.basari { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .poz-durum-mesaj.bilgi  { display: block; background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .poz-gonder-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: none;
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      background: #0284c7;
+      cursor: pointer;
+    }
+    .poz-gonder-btn.kirmizi { background: #dc2626; }
+    .poz-gonder-btn.yesil   { background: #16a34a; }
+    .poz-gonder-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    body.kart-kademe-1 .poz-aksiyon-btn { font-size: 13px; padding: 5px 9px; }
+    body.kart-kademe-1 .akibet-serit { font-size: 13.6px; }
+    body.kart-kademe-1 .akibet-alt-seviye { font-size: 12.6px; }
+    body.kart-kademe-2 .poz-aksiyon-btn { font-size: 14.2px; padding: 6px 10px; }
+    body.kart-kademe-2 .akibet-serit { font-size: 15px; }
+    body.kart-kademe-2 .akibet-alt-seviye { font-size: 13.8px; }
+
   </style>
 </head>
 <body>
@@ -960,6 +1259,11 @@
           <button type="button" class="ozet-btn ozet-btn-kapat" onclick="tumuCekmeceKapat(event)">✕ Kapat</button>
         </div>
       </div>
+      <div class="tumu-sira-bar" role="tablist" aria-label="Hisse Sıralama">
+        <button id="siraBtnGunluk" type="button" class="tumu-sira-btn aktif" onclick="tumuSiralamaDegistir('gunluk', event)">Günlük %</button>
+        <button id="siraBtnRs"     type="button" class="tumu-sira-btn" onclick="tumuSiralamaDegistir('rs', event)">RS Güç</button>
+        <button id="siraBtnAz"     type="button" class="tumu-sira-btn" onclick="tumuSiralamaDegistir('az', event)">A–Z</button>
+      </div>
     </div>
     <div id="tumuGovde" class="tumu-icerik-alani">
       <div class="ozet-bilgi-mesaj">⏳ BIST 30 hisseleri yükleniyor...</div>
@@ -983,8 +1287,21 @@
       </div>
       <div class="harita-alt-cubuk">
         <div id="haritaAltNot" class="harita-alt-not"></div>
+        <button id="haritaPozBtn" type="button" class="poz-aksiyon-btn poz-ac-btn" style="padding:6px 11px;font-size:12.8px;" onclick="haritaUzerindenPozIslem(event)">+ Poz Aç</button>
         <button id="haritaBoyutBtn" type="button" class="ozet-btn ozet-btn-boyut harita-boyut-btn" onclick="haritaYaziBoyutuDegistir(event)">Aa</button>
       </div>
+    </div>
+  </div>
+
+  <!-- TEK TUŞLA POZİSYON AÇ / KAPAT / RE SİL MODALI (Pozisyon Takip Belgesine Yazar) -->
+  <div id="pozPerde" class="poz-perde" onclick="pozModalKapat(event)">
+    <div id="pozModal" class="poz-modal" onclick="event.stopPropagation()">
+      <div class="poz-modal-ust">
+        <div id="pozModalBaslik" class="poz-modal-baslik">💼 Pozisyon İşlemi</div>
+        <button type="button" class="harita-kapat-btn" onclick="pozModalKapat(event)">✕</button>
+      </div>
+      <div id="pozModalGovde"></div>
+      <div id="pozDurumMesaj" class="poz-durum-mesaj"></div>
     </div>
   </div>
 
@@ -1023,6 +1340,8 @@
     let aktifHaritaAnahtar = null;
     let tumuAcikMi = false;
     let tumuHistoryItildiMi = false;
+    let aktifTumuSiralama = "gunluk"; // "gunluk" | "rs" | "az"
+    let aktifPozModalDurum = null;
 
     function yaziBoyutunuUygula(kademe) {
       const gecerli = (kademe >= 0 && kademe < YAZI_KADEMELERI.length) ? kademe : 0;
@@ -1121,7 +1440,33 @@
         const kHarita = parseInt(localStorage.getItem("HARITA_YAZI_KADEME") || "0", 10);
         if (!isNaN(kHarita)) haritaBoyutunuUygula(kHarita);
       } catch (_) {}
+      try {
+        const kSira = localStorage.getItem("TUMU_SIRALAMA_MOD");
+        if (kSira === "gunluk" || kSira === "rs" || kSira === "az") {
+          aktifTumuSiralama = kSira;
+        }
+      } catch (_) {}
+      tumuSiralamaButonlariniGuncelle();
     })();
+
+    function tumuSiralamaButonlariniGuncelle() {
+      const esle = { gunluk: "siraBtnGunluk", rs: "siraBtnRs", az: "siraBtnAz" };
+      Object.keys(esle).forEach(mod => {
+        const el = document.getElementById(esle[mod]);
+        if (el) el.classList.toggle("aktif", aktifTumuSiralama === mod);
+      });
+    }
+
+    function tumuSiralamaDegistir(mod, ev) {
+      if (ev) ev.stopPropagation();
+      if (mod !== "gunluk" && mod !== "rs" && mod !== "az") return;
+      aktifTumuSiralama = mod;
+      try { localStorage.setItem("TUMU_SIRALAMA_MOD", mod); } catch (_) {}
+      tumuSiralamaButonlariniGuncelle();
+      if (sonAnaVeriPaketi) {
+        tumuListesiniCiz(sonAnaVeriPaketi, null);
+      }
+    }
 
     // =========================================================================
     // ZAMAN AYRIŞTIRICI VE "50 sn önce / 2 dk önce / 1 saat önce" HESAPLAYICI
@@ -1289,7 +1634,7 @@
       `;
     }
 
-    function gunlukDegisimHtmlUret(fiyatStr, kartIdx, ekSolHtml) {
+    function gunlukDegisimHtmlUret(fiyatStr, kartIdx, ekSolHtml, ekSagHtml) {
       const m = String(fiyatStr || "").match(/\(%?([+\-]?\d+(?:[.,]\d+)?)\)/);
       let solIcerik = `<span class="gunluk-degisim-etiket">Günlük:</span> <span class="gunluk-degisim-oran renk-gri">-</span>`;
       if (m) {
@@ -1305,7 +1650,7 @@
           </svg>
         </button>
       `;
-      return `<div class="gunluk-degisim-satir"><div class="gunluk-degisim-sol">${solIcerik}</div>${zikzakBtn}</div>`;
+      return `<div class="gunluk-degisim-satir"><div class="gunluk-degisim-sol">${solIcerik}</div><div class="kart-aksiyon-sag">${ekSagHtml || ""}${zikzakBtn}</div></div>`;
     }
 
     function hisseTlFiyatAyikla(fiyatStr) {
@@ -1405,24 +1750,67 @@
         });
       }
 
+      const gunlukSinyaller = Array.isArray(veri && veri.gunlukSinyaller) ? veri.gunlukSinyaller : [];
+      const gunlukSinyalHarita = {};
+      gunlukSinyaller.forEach(s => {
+        const sKod = kisaAdTemizle(s.kod || s.ad || "");
+        if (sKod && !gunlukSinyalHarita[sKod]) {
+          gunlukSinyalHarita[sKod] = s;
+        }
+      });
+
+      const gunlukPctCoz = (fStr) => {
+        const m = String(fStr || "").match(/\(%?([+\-]?\d+(?:[.,]\d+)?)\)/);
+        return m ? parseFloat(m[1].replace(",", ".")) : -999;
+      };
+      const rsCoz = (vStr) => {
+        const m = String(vStr || "").match(/RS:\s*%?([+\-]?\d+(?:[.,]\d+)?)/i);
+        return m ? parseFloat(m[1].replace(",", ".")) : -999;
+      };
+
       const islenmis = hamListe.map(h => {
         const kod = kisaAdTemizle(h.kod || h.etiket || "");
         const sinifBilgi = hisseAlarmPusuSiniflandir(h);
-        return { kod: kod, veri: h, sinifBilgi: sinifBilgi };
+        const gunlukKayit = gunlukSinyalHarita[kod] || null;
+        return {
+          kod: kod,
+          veri: h,
+          sinifBilgi: sinifBilgi,
+          gunlukKayit: gunlukKayit,
+          gunlukPct: gunlukPctCoz(h.fiyat),
+          rsVal: rsCoz(h.vwapAlfa)
+        };
       }).filter(x => x.kod && x.kod !== "ONS" && x.kod !== "BİST 30");
 
       const alarmPusuGrubu = islenmis
         .filter(x => x.sinifBilgi.ustGrupMu)
         .sort((a, b) => (a.sinifBilgi.seviye - b.sinifBilgi.seviye) || a.kod.localeCompare(b.kod, "tr"));
 
-      const alfabetikGrup = islenmis
-        .filter(x => !x.sinifBilgi.ustGrupMu)
-        .sort((a, b) => a.kod.localeCompare(b.kod, "tr"));
+      const aktifKodSet = new Set(alarmPusuGrubu.map(x => x.kod));
+
+      // Bugün sinyal vermiş ama şu an aktif giriş penceresinden çıkmış hisseler (en son çalandan eskiye)
+      const bugunGecmisGrubu = islenmis
+        .filter(x => !aktifKodSet.has(x.kod) && Boolean(x.gunlukKayit))
+        .sort((a, b) => Number(b.gunlukKayit.zamanMs || 0) - Number(a.gunlukKayit.zamanMs || 0));
+
+      const bugunKodSet = new Set(bugunGecmisGrubu.map(x => x.kod));
+
+      const digerHisseler = islenmis
+        .filter(x => !aktifKodSet.has(x.kod) && !bugunKodSet.has(x.kod));
+
+      if (aktifTumuSiralama === "gunluk") {
+        digerHisseler.sort((a, b) => (b.gunlukPct - a.gunlukPct) || a.kod.localeCompare(b.kod, "tr"));
+      } else if (aktifTumuSiralama === "rs") {
+        digerHisseler.sort((a, b) => (b.rsVal - a.rsVal) || a.kod.localeCompare(b.kod, "tr"));
+      } else {
+        digerHisseler.sort((a, b) => a.kod.localeCompare(b.kod, "tr"));
+      }
 
       return {
         toplam: islenmis.length,
         alarmPusuGrubu: alarmPusuGrubu,
-        alfabetikGrup: alfabetikGrup,
+        bugunGecmisGrubu: bugunGecmisGrubu,
+        alfabetikGrup: digerHisseler,
         doGetGuncelMi: doGetGuncelMi
       };
     }
@@ -1637,7 +2025,8 @@
             const isOns = (ad === "ONS");
             const kartIdx = ekranKartlari.push({ kategori: "ana", ad: ad, anahtar: "ana_" + ad, veri: g }) - 1;
             const rozetHtml = ucluRozetHtmlUret(g);
-            const degisimHtml = gunlukDegisimHtmlUret(g.fiyat, kartIdx);
+            const pozBtnHtml = `<button type="button" class="poz-aksiyon-btn poz-ac-btn" onclick="pozAcModalAc(${kartIdx}, event)">+ Poz</button>`;
+            const degisimHtml = gunlukDegisimHtmlUret(g.fiyat, kartIdx, "", pozBtnHtml);
             const onsFiyatEk = isOns ? onsDolarFiyatAyikla(g.fiyat) : "";
             const icRenk = icDalgaRenkSinifi(g.icDalga);
             const hamAnaSinyal = String(g.pusu || "").trim();
@@ -1682,7 +2071,8 @@
             const ad = kisaAdTemizle(p.etiket);
             const kartIdx = ekranKartlari.push({ kategori: "acik", ad: ad, anahtar: "acik_" + ad, veri: p }) - 1;
             const rozetHtml = ucluRozetHtmlUret(p);
-            const degisimHtml = gunlukDegisimHtmlUret(p.fiyat, kartIdx);
+            const kapatBtnHtml = `<button type="button" class="poz-aksiyon-btn poz-duzenle-btn" onclick="pozDuzenleModalAc(${kartIdx}, event)">⚙️ Düzenle</button><button type="button" class="poz-aksiyon-btn poz-kapat-btn" onclick="pozKapatModalAc(${kartIdx}, event)">✕ Kapat</button>`;
+            const degisimHtml = gunlukDegisimHtmlUret(p.fiyat, kartIdx, "", kapatBtnHtml);
             const icRenk = icDalgaRenkSinifi(p.icDalga);
             const kzObj = kzAyikla(p);
             const cerceve = cerceveBelirle(p.nobetci, kzObj);
@@ -1725,7 +2115,8 @@
             const ad = kisaAdTemizle(p.etiket);
             const kartIdx = ekranKartlari.push({ kategori: "re", ad: ad, anahtar: "re_" + ad, veri: p }) - 1;
             const rozetHtml = ucluRozetHtmlUret(p);
-            const degisimHtml = gunlukDegisimHtmlUret(p.fiyat, kartIdx);
+            const reButonlar = `<button type="button" class="poz-aksiyon-btn poz-ac-btn" onclick="pozAcModalAc(${kartIdx}, event)">+ Aç</button><button type="button" class="poz-aksiyon-btn re-sil-btn" onclick="reSilModalAc(${kartIdx}, event)">× Sil</button>`;
+            const degisimHtml = gunlukDegisimHtmlUret(p.fiyat, kartIdx, "", reButonlar);
             const icRenk = icDalgaRenkSinifi(p.icDalga);
             const kzObj = kzAyikla(p);
             const cerceve = cerceveBelirle(p.nobetci, kzObj);
@@ -2165,7 +2556,7 @@
           hazirMi: false,
           konumMetin: "",
           baslikMetin: "3 Aylık Konum",
-          html: `<div class="harita-mini-bilgi">3 aylık panoramik konum için Apps Script'te SMC Motor v4.0 kodunu 'Yeni sürüm' olarak dağıtın.</div>`
+          html: `<div class="harita-mini-bilgi">3 aylık panoramik konum için Apps Script'te SMC Motor v4.3 kodunu 'Yeni sürüm' olarak dağıtın.</div>`
         };
       }
 
@@ -2828,7 +3219,13 @@
       }
 
       if (altNotEl) {
-        altNotEl.textContent = "Üst: Yakın Plan (15dk+60dk OB) · Alt: 3 Aylık Konum (OB Doğum Noktalı)";
+        altNotEl.textContent = "Üst: Yakın Plan (15dk+60dk OB) · Alt: 3 Aylık Konum";
+      }
+      const haritaPozBtnEl = document.getElementById("haritaPozBtn");
+      if (haritaPozBtnEl) {
+        const acikMi = (kategori === "acik") || (p.pozDurum === "acik");
+        haritaPozBtnEl.textContent = acikMi ? "✕ Kapat" : "+ Poz Aç";
+        haritaPozBtnEl.className = "poz-aksiyon-btn " + (acikMi ? "poz-kapat-btn" : "poz-ac-btn");
       }
     }
 
@@ -2847,6 +3244,18 @@
       document.getElementById("haritaPerde").classList.remove("acik");
     }
 
+    function haritaUzerindenPozIslem(ev) {
+      if (ev) ev.stopPropagation();
+      if (!aktifHaritaAnahtar) return;
+      const idx = ekranKartlari.findIndex(k => k.anahtar === aktifHaritaAnahtar);
+      if (idx < 0) return;
+      const k = ekranKartlari[idx];
+      const acikMi = (k.kategori === "acik") || (k.veri && k.veri.pozDurum === "acik");
+      haritaPopKapat();
+      if (acikMi) pozKapatModalAc(idx);
+      else pozAcModalAc(idx);
+    }
+
     function hisseKartiOlustur(kayitPaketi) {
       const h = kayitPaketi.veri;
       const ad = kayitPaketi.kod;
@@ -2856,16 +3265,21 @@
         kategori: haritaKategori,
         ad: ad,
         anahtar: "tumu_" + ad,
-        veri: h
+        veri: h,
+        gunlukKayit: kayitPaketi.gunlukKayit || null
       }) - 1;
 
       const tlFiyat = hisseTlFiyatAyikla(h.fiyat);
       const rozetHtml = ucluRozetHtmlUret(h);
       const rsHtml = rsEkHtmlUret(h.vwapAlfa);
-      const degisimHtml = gunlukDegisimHtmlUret(h.fiyat, kartIdx, rsHtml);
+      const kartPozBtn = h.pozDurum === "acik"
+        ? `<button type="button" class="poz-aksiyon-btn poz-duzenle-btn" onclick="pozDuzenleModalAc(${kartIdx}, event)">⚙️</button><button type="button" class="poz-aksiyon-btn poz-kapat-btn" onclick="pozKapatModalAc(${kartIdx}, event)">✕ Kapat</button>`
+        : `<button type="button" class="poz-aksiyon-btn poz-ac-btn" onclick="pozAcModalAc(${kartIdx}, event)">+ Poz</button>`;
+      const degisimHtml = gunlukDegisimHtmlUret(h.fiyat, kartIdx, rsHtml, kartPozBtn);
       const viopMakasHtml = viopMakasBilgiHtmlUret(h);
       const icRenk = icDalgaRenkSinifi(h.icDalga);
 
+      const gk = kayitPaketi.gunlukKayit || null;
       const sagRozetler = [];
       if (h.pozDurum === "acik") {
         sagRozetler.push(`<span class="hisse-durum-etiket durum-acik">💼 AÇIK</span>`);
@@ -2874,6 +3288,31 @@
       }
       if (sb.rozetMetin) {
         sagRozetler.push(`<span class="hisse-durum-etiket ${sb.rozetSinif}">${htmlGuvenliYap(sb.rozetMetin)}</span>`);
+      } else if (gk) {
+        const akSinif = gk.durum === "HEDEF" ? "durum-akibet-hedef" : (gk.durum === "STOP" ? "durum-akibet-stop" : "durum-akibet-suruyor");
+        const akMetin = gk.durum === "HEDEF" ? "🎯 HEDEF" : (gk.durum === "STOP" ? "🛑 STOP" : `🕒 ${gk.saat} ${gk.yon}`);
+        sagRozetler.push(`<span class="hisse-durum-etiket ${akSinif}">${htmlGuvenliYap(akMetin)}</span>`);
+      }
+
+      let akibetHtml = "";
+      if (gk && !sb.ustGrupMu) {
+        const gtr = Number(gk.getiriPct || 0);
+        const gtrStr = `${gtr >= 0 ? "+" : ""}${gtr.toFixed(2)}`;
+        const akKutuSinif = gk.durum === "HEDEF" ? "akibet-hedef" : (gk.durum === "STOP" ? "akibet-stop" : "akibet-suruyor");
+        const durumYazi = gk.durum === "HEDEF"
+          ? `🎯 Hedef Görüldü (${gk.sonucSaat || "-"}) · %${gtrStr}`
+          : gk.durum === "STOP"
+            ? `🛑 Stop Oldu (${gk.sonucSaat || "-"}) · %${gtrStr}`
+            : `⏳ Sürüyor · Şimdi %${gtrStr} (En iyi: %+${Number(gk.enIyiPct || 0).toFixed(2)})`;
+        const girStr = Number(gk.giris || 0) >= 1000 ? Number(gk.giris).toFixed(1) : Number(gk.giris || 0).toFixed(2);
+        const slStr  = Number(gk.sl || 0) >= 1000 ? Number(gk.sl).toFixed(1) : Number(gk.sl || 0).toFixed(2);
+        const tpStr  = Number(gk.tp || 0) >= 1000 ? Number(gk.tp).toFixed(1) : Number(gk.tp || 0).toFixed(2);
+        akibetHtml = `
+          <div class="akibet-serit ${akKutuSinif}">
+            <div>${htmlGuvenliYap(gk.saat)} ${htmlGuvenliYap(gk.yon)} (${htmlGuvenliYap(gk.kapi)}) @ ${htmlGuvenliYap(girStr)} ➔ ${htmlGuvenliYap(durumYazi)}</div>
+            <div class="akibet-alt-seviye">SL: ${htmlGuvenliYap(slStr)} ➔ Hedef: ${htmlGuvenliYap(tpStr)} (${htmlGuvenliYap(gk.rr)}x)</div>
+          </div>
+        `;
       }
 
       let altSatirMetin = "";
@@ -2911,6 +3350,7 @@
         ${degisimHtml}
         ${viopMakasHtml}
         <div class="ic-dalga-satir ${icRenk}">${htmlGuvenliYap(h.icDalga || "-")}</div>
+        ${akibetHtml}
         ${altSatirMetin ? `<div class="alt-bilgi-satir ${altSatirRenk}">${htmlGuvenliYap(altSatirMetin)}</div>` : ""}
       `;
       return kart;
@@ -2930,13 +3370,14 @@
       if (baslikEl) {
         baslikEl.textContent = ozet.toplam > 0 ? `📊 BIST 30 Tümü (${ozet.toplam})` : "📊 BIST 30 Tümü";
       }
+      const siraKisaAd = aktifTumuSiralama === "gunluk" ? "Günlük %" : (aktifTumuSiralama === "rs" ? "RS Güç" : "A–Z");
       if (altBilgiEl) {
         if (hisseHamZaman) {
           altBilgiEl.setAttribute("data-zaman", String(hisseHamZaman));
-          altBilgiEl.setAttribute("data-onek", "Aktif AL / SAT üstte • A–Z · ");
-          altBilgiEl.textContent = sureMetin ? `Aktif AL / SAT üstte • A–Z · ${sureMetin}` : "Aktif AL / SAT üstte • A–Z";
+          altBilgiEl.setAttribute("data-onek", `Sinyaller üstte • ${siraKisaAd} · `);
+          altBilgiEl.textContent = sureMetin ? `Sinyaller üstte • ${siraKisaAd} · ${sureMetin}` : `Sinyaller üstte • ${siraKisaAd}`;
         } else {
-          altBilgiEl.textContent = "Aktif AL / SAT üstte • Diğerleri A–Z";
+          altBilgiEl.textContent = `Sinyaller üstte • Diğerleri ${siraKisaAd}`;
         }
       }
 
@@ -2945,7 +3386,7 @@
       if (!ozet.doGetGuncelMi) {
         const bilgi = document.createElement("div");
         bilgi.className = "nakit-serit";
-        bilgi.textContent = "ℹ️ Tüm hesaplanan BIST 30 hisselerinin listelenmesi için Apps Script'te SMC Motor v4.0 kodunu 'Yeni sürüm' olarak dağıtın.";
+        bilgi.textContent = "ℹ️ Tüm hesaplanan BIST 30 hisselerinin listelenmesi için Apps Script'te SMC Motor v4.3 kodunu 'Yeni sürüm' olarak dağıtın.";
         govdeEl.appendChild(bilgi);
       }
 
@@ -2957,18 +3398,29 @@
         return;
       }
 
+      let ilkBolumYazildi = false;
       if (ozet.alarmPusuGrubu.length > 0) {
         bolumBasligiEkle(govdeEl, `🎯 Aktif AL / SAT Sinyalleri (${ozet.alarmPusuGrubu.length})`, "ilk", "");
         ozet.alarmPusuGrubu.forEach(item => {
           govdeEl.appendChild(hisseKartiOlustur(item));
         });
+        ilkBolumYazildi = true;
+      }
+
+      if (ozet.bugunGecmisGrubu && ozet.bugunGecmisGrubu.length > 0) {
+        bolumBasligiEkle(govdeEl, `🕒 Bugün Sinyal Verenler — Akıbet (${ozet.bugunGecmisGrubu.length})`, ilkBolumYazildi ? "" : "ilk", "");
+        ozet.bugunGecmisGrubu.forEach(item => {
+          govdeEl.appendChild(hisseKartiOlustur(item));
+        });
+        ilkBolumYazildi = true;
       }
 
       if (ozet.alfabetikGrup.length > 0) {
-        const baslikMetni = ozet.alarmPusuGrubu.length > 0
-          ? `📋 Diğer Hisseler — A–Z (${ozet.alfabetikGrup.length})`
-          : `📋 Tüm Hisseler — A–Z (${ozet.alfabetikGrup.length})`;
-        bolumBasligiEkle(govdeEl, baslikMetni, ozet.alarmPusuGrubu.length > 0 ? "" : "ilk", "");
+        const siraEtiket = aktifTumuSiralama === "gunluk" ? "Günlük %" : (aktifTumuSiralama === "rs" ? "RS Güç" : "A–Z");
+        const baslikMetni = ilkBolumYazildi
+          ? `📋 Diğer Hisseler — ${siraEtiket} (${ozet.alfabetikGrup.length})`
+          : `📋 Tüm Hisseler — ${siraEtiket} (${ozet.alfabetikGrup.length})`;
+        bolumBasligiEkle(govdeEl, baslikMetni, ilkBolumYazildi ? "" : "ilk", "");
         ozet.alfabetikGrup.forEach(item => {
           govdeEl.appendChild(hisseKartiOlustur(item));
         });
@@ -3028,7 +3480,9 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (aktifHaritaAnahtar) {
+        if (aktifPozModalDurum) {
+          pozModalKapat();
+        } else if (aktifHaritaAnahtar) {
           haritaPopKapat();
         } else if (tumuAcikMi) {
           tumuCekmeceKapat();
@@ -3278,6 +3732,638 @@
         }, { passive: true });
       }
     })();
+
+
+    // =========================================================================
+    // POZİSYON YÖNETİMİ TALİMATI (v8) TAM UYUMLU MOBİL POZİSYON MOTORU (v4.3)
+    // =========================================================================
+    function kayitliPinGetir() {
+      try { return localStorage.getItem("MOBIL_POZ_PIN") || ""; } catch (_) { return ""; }
+    }
+    function kayitliPinSakla(pin) {
+      try {
+        if (pin) localStorage.setItem("MOBIL_POZ_PIN", String(pin).trim());
+        else localStorage.removeItem("MOBIL_POZ_PIN");
+      } catch (_) {}
+    }
+    function kayitliTlGetir() {
+      try { return localStorage.getItem("MOBIL_SON_TL") || "150000"; } catch (_) { return "150000"; }
+    }
+    function kayitliTlSakla(tl) {
+      try { if (tl) localStorage.setItem("MOBIL_SON_TL", String(tl)); } catch (_) {}
+    }
+
+    function modalFiyatMetin(n) {
+      if (!n || isNaN(n) || n <= 0) return "";
+      return Number(n).toFixed(2).replace(".", ",");
+    }
+
+    function binlikMetin(n) {
+      return String(Math.round(Math.abs(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    /**
+     * TALİMAT v8 BÖLÜM 2 (ADIM 1 + ADIM 2 + ADIM 3) CANLI ÖNİZLEME HESAPLAYICISI
+     */
+    function talimatV8OnizlemeHesapla(kartKaydi, yon, girisSayi, tlSayi, kulSlMetin, kulTpMetin) {
+      const v = (kartKaydi && kartKaydi.veri) || {};
+      const bazSlTl = Number((sonAnaVeriPaketi && sonAnaVeriPaketi.varsayilanSlTl) || 1000);
+      const bazTpTl = Number((sonAnaVeriPaketi && sonAnaVeriPaketi.varsayilanTpTl) || 2000);
+      if (!(girisSayi > 0) || !(tlSayi >= 5000)) {
+        return { sl: "", tp: "", ozetHtml: "Giriş fiyatı ve TL büyüklüğü girildiğinde Talimat v8 SL/TP otomatik hesaplanır." };
+      }
+
+      const isShort = (yon === "SHORT");
+      const yakAdet = tlSayi / girisSayi;
+
+      const girdiCoz = (hamStr, varsTl) => {
+        const s = String(hamStr || "").trim();
+        if (!s) return { tip: "VARS", tl: varsTl };
+        if (/TL$/i.test(s)) {
+          const t = parseInt(s.replace(/[^\d]/g, ""), 10);
+          if (!isNaN(t) && t >= 50) return { tip: "KUL_TL", tl: t };
+        }
+        const f = sayiCozHarita(s);
+        if (f && f > 0) return { tip: "FIYAT", fiyat: f };
+        return { tip: "VARS", tl: varsTl };
+      };
+
+      const slG = girdiCoz(kulSlMetin, bazSlTl);
+      let slKul = slG.tip === "FIYAT" ? slG.fiyat : (isShort ? (girisSayi + slG.tl / yakAdet) : (girisSayi - slG.tl / yakAdet));
+      let slKulAd = slG.tip === "FIYAT"
+        ? `Özel ${modalFiyatMetin(slKul)} (-${binlikMetin(Math.abs(slKul - girisSayi) * yakAdet)} TL)`
+        : `${binlikMetin(slG.tl)} TL Tavan (${modalFiyatMetin(slKul)})`;
+
+      const tpG = girdiCoz(kulTpMetin, bazTpTl);
+      let tpKul = tpG.tip === "FIYAT" ? tpG.fiyat : (isShort ? (girisSayi - tpG.tl / yakAdet) : (girisSayi + tpG.tl / yakAdet));
+      let tpKulAd = tpG.tip === "FIYAT"
+        ? `Özel ${modalFiyatMetin(tpKul)} (+${binlikMetin(Math.abs(tpKul - girisSayi) * yakAdet)} TL)`
+        : `${binlikMetin(tpG.tl)} TL Hedef (${modalFiyatMetin(tpKul)})`;
+
+      if (isShort && !(slKul > girisSayi)) slKul = girisSayi + (bazSlTl / yakAdet);
+      if (!isShort && !(slKul < girisSayi && slKul > 0)) slKul = Math.max(0.01, girisSayi - (bazSlTl / yakAdet));
+      if (isShort && !(tpKul < girisSayi && tpKul > 0)) tpKul = Math.max(0.01, girisSayi - (bazTpTl / yakAdet));
+      if (!isShort && !(tpKul > girisSayi)) tpKul = girisSayi + (bazTpTl / yakAdet);
+
+      // ADIM 2: SMC Teknik Seviyeleri (D1/D2, R1/R2 ve 60dk D/R)
+      const d15 = ob15SeviyeleriniCoz(v.destek, "D", girisSayi);
+      const r15 = ob15SeviyeleriniCoz(v.direnc, "R", girisSayi);
+      const ob60 = ob60DuvarlariniCoz(v.ustYapi || v.tf2Ozet || "", girisSayi, v.destek, v.direnc);
+      const d1 = d15.find(x => x.kod === "D1") ? d15.find(x => x.kod === "D1").fiyat : null;
+      const d2 = d15.find(x => x.kod === "D2") ? d15.find(x => x.kod === "D2").fiyat : null;
+      const r1 = r15.find(x => x.kod === "R1") ? r15.find(x => x.kod === "R1").fiyat : null;
+      const r2 = r15.find(x => x.kod === "R2") ? r15.find(x => x.kod === "R2").fiyat : null;
+      const d60 = ob60.d60 ? ob60.d60.fiyat : null;
+      const r60 = ob60.r60 ? ob60.r60.fiyat : null;
+
+      let slTek = null, slTekAd = "";
+      let tpTek = null, tpTekAd = "";
+
+      if (isShort) {
+        if (r1 && ((r1 - girisSayi) / girisSayi) * 100 >= 0.30) { slTek = r1 * 1.001; slTekAd = "R1+%0,1"; }
+        else if (r2 && ((r2 - girisSayi) / girisSayi) * 100 >= 0.30) { slTek = r2 * 1.001; slTekAd = "R2+%0,1"; }
+        else if (r60 && ((r60 - girisSayi) / girisSayi) * 100 >= 0.30) { slTek = r60 * 1.001; slTekAd = "60dk R+%0,1"; }
+
+        if (d1 && ((girisSayi - d1) / girisSayi) * 100 >= 0.50) { tpTek = d1; tpTekAd = "D1"; }
+        else if (d2 && ((girisSayi - d2) / girisSayi) * 100 >= 0.50) { tpTek = d2; tpTekAd = "D2"; }
+        else if (d60 && ((girisSayi - d60) / girisSayi) * 100 >= 0.50) { tpTek = d60; tpTekAd = "60dk D"; }
+      } else {
+        if (d1 && ((girisSayi - d1) / girisSayi) * 100 >= 0.30) { slTek = d1 * 0.999; slTekAd = "D1-%0,1"; }
+        else if (d2 && ((girisSayi - d2) / girisSayi) * 100 >= 0.30) { slTek = d2 * 0.999; slTekAd = "D2-%0,1"; }
+        else if (d60 && ((girisSayi - d60) / girisSayi) * 100 >= 0.30) { slTek = d60 * 0.999; slTekAd = "60dk D-%0,1"; }
+
+        if (r1 && ((r1 - girisSayi) / girisSayi) * 100 >= 0.50) { tpTek = r1; tpTekAd = "R1"; }
+        else if (r2 && ((r2 - girisSayi) / girisSayi) * 100 >= 0.50) { tpTek = r2; tpTekAd = "R2"; }
+        else if (r60 && ((r60 - girisSayi) / girisSayi) * 100 >= 0.50) { tpTek = r60; tpTekAd = "60dk R"; }
+      }
+
+      // ADIM 3: Hangisi girişe daha yakınsa o geçerlidir
+      let nihaiSl = slKul, slAciklama = slKulAd;
+      let nihaiTp = tpKul, tpAciklama = tpKulAd;
+
+      if (isShort) {
+        if (slTek && slTek > girisSayi && slTek < slKul) {
+          nihaiSl = slTek;
+          slAciklama = `Teknik ${slTekAd} (${modalFiyatMetin(slTek)} · -${binlikMetin((slTek - girisSayi) * yakAdet)} TL) < ${slKulAd}`;
+        }
+        if (tpTek && tpTek < girisSayi && tpTek > tpKul) {
+          nihaiTp = tpTek;
+          tpAciklama = `Teknik ${tpTekAd} (${modalFiyatMetin(tpTek)} · +${binlikMetin((girisSayi - tpTek) * yakAdet)} TL) < ${tpKulAd}`;
+        }
+      } else {
+        if (slTek && slTek < girisSayi && slTek > slKul) {
+          nihaiSl = slTek;
+          slAciklama = `Teknik ${slTekAd} (${modalFiyatMetin(slTek)} · -${binlikMetin((girisSayi - slTek) * yakAdet)} TL) < ${slKulAd}`;
+        }
+        if (tpTek && tpTek > girisSayi && tpTek < tpKul) {
+          nihaiTp = tpTek;
+          tpAciklama = `Teknik ${tpTekAd} (${modalFiyatMetin(tpTek)} · +${binlikMetin((tpTek - girisSayi) * yakAdet)} TL) < ${tpKulAd}`;
+        }
+      }
+
+      return {
+        sl: modalFiyatMetin(nihaiSl),
+        tp: modalFiyatMetin(nihaiTp),
+        ozetHtml: `🛡️ <b>SL: ${modalFiyatMetin(nihaiSl)}</b> (${htmlGuvenliYap(slAciklama)})<br/>🎯 <b>TP: ${modalFiyatMetin(nihaiTp)}</b> (${htmlGuvenliYap(tpAciklama)})`
+      };
+    }
+
+    function pozDurumGoster(tip, metin) {
+      const el = document.getElementById("pozDurumMesaj");
+      if (!el) return;
+      el.className = "poz-durum-mesaj" + (tip ? (" " + tip) : "");
+      el.textContent = metin || "";
+    }
+
+    function pozPinAlaniHtml() {
+      const kayitli = kayitliPinGetir();
+      if (kayitli) {
+        return `
+          <div id="pozPinOzet" class="poz-pin-satir">
+            <span>🔒 Güvenlik PIN kodu bu telefonda kayıtlı</span>
+            <button type="button" class="poz-pin-degistir" onclick="pozPinKutusuGoster()">Değiştir</button>
+          </div>
+          <div id="pozPinGirisWrap" class="poz-alan-grup" style="display:none;">
+            <label class="poz-etiket" for="pozPinGirdi">Güvenlik PIN Kodu</label>
+            <input id="pozPinGirdi" type="password" inputmode="numeric" class="poz-girdi" value="${htmlGuvenliYap(kayitli)}" placeholder="Ayarlar'daki PIN" />
+          </div>
+        `;
+      }
+      return `
+        <div id="pozPinGirisWrap" class="poz-alan-grup">
+          <label class="poz-etiket" for="pozPinGirdi">Güvenlik PIN Kodu (İlk seferde kaydedilir)</label>
+          <input id="pozPinGirdi" type="password" inputmode="numeric" class="poz-girdi" value="" placeholder="⚙️ AYARLAR -> MOBIL_ISLEM_PIN (Varsayılan: 1453)" />
+        </div>
+      `;
+    }
+
+    function pozPinKutusuGoster() {
+      const o = document.getElementById("pozPinOzet");
+      const w = document.getElementById("pozPinGirisWrap");
+      const inp = document.getElementById("pozPinGirdi");
+      if (o) o.style.display = "none";
+      if (w) w.style.display = "flex";
+      if (inp) { inp.value = ""; inp.focus(); }
+    }
+
+    function pozAcOnizlemeYenile() {
+      if (!aktifPozModalDurum || aktifPozModalDurum.mod !== "AC") return;
+      const gEl = document.getElementById("pozGirisGirdi");
+      const tEl = document.getElementById("pozTlGirdi");
+      const slEl = document.getElementById("pozSlGirdi");
+      const tpEl = document.getElementById("pozTpGirdi");
+      const kutu = document.getElementById("pozTalimatOnizleme");
+      if (!gEl || !tEl || !kutu) return;
+
+      const girisSayi = sayiCozHarita(gEl.value);
+      const tlSayi = parseInt(String(tEl.value || "").replace(/[^\d]/g, ""), 10) || 0;
+      const oniz = talimatV8OnizlemeHesapla(
+        aktifPozModalDurum.kartKaydi,
+        aktifPozModalDurum.yon,
+        girisSayi,
+        tlSayi,
+        slEl ? slEl.value : "",
+        tpEl ? tpEl.value : ""
+      );
+      kutu.innerHTML = oniz.ozetHtml;
+    }
+
+    function pozAcModalAc(kartIdx, ev) {
+      if (ev) ev.stopPropagation();
+      const kartKaydi = ekranKartlari[kartIdx];
+      if (!kartKaydi) return;
+      const v = kartKaydi.veri || {};
+      const ad = kartKaydi.ad || "";
+      const onsMu = (ad === "ONS");
+      const bistMu = (ad === "BİST 30");
+      const usdTry = Number((sonAnaVeriPaketi && sonAnaVeriPaketi.usdTry) || 50.60);
+
+      const hamFiyat = String(v.fiyat || "").match(/^\s*([\d.,]+)/);
+      const canli = hamFiyat ? sayiCozHarita(hamFiyat[1]) : null;
+      const canliStr = modalFiyatMetin(canli);
+
+      let basYon = "LONG";
+      const birlesik = `${v.etiket || ""} ${v.pusu || ""} ${v.alarmMetin || ""}`;
+      if (/RE-SHORT|🔴\s*SAT/i.test(birlesik)) basYon = "SHORT";
+      else if (/RE-LONG|🟢\s*AL/i.test(birlesik)) basYon = "LONG";
+      else if (kartKaydi.gunlukKayit && kartKaydi.gunlukKayit.yon === "SAT") basYon = "SHORT";
+      else if (/SHORT|🔴/i.test(String(v.anaYon || ""))) basYon = "SHORT";
+
+      let varsayilanTl = kayitliTlGetir();
+      if (onsMu && canli) varsayilanTl = String(Math.round(canli * usdTry));
+      else if (bistMu && canli) varsayilanTl = String(Math.round(canli * 10));
+
+      aktifPozModalDurum = { mod: "AC", kartKaydi: kartKaydi, yon: basYon };
+
+      let cipHtml = `
+        <button type="button" class="poz-cip-btn" onclick="pozTlSec('100000')">100.000 TL</button>
+        <button type="button" class="poz-cip-btn" onclick="pozTlSec('150000')">150.000 TL</button>
+        <button type="button" class="poz-cip-btn" onclick="pozTlSec('200000')">200.000 TL</button>
+      `;
+      if (onsMu && canli) {
+        const birOnsTl = Math.round(canli * usdTry);
+        cipHtml = `
+          <button type="button" class="poz-cip-btn" onclick="pozTlSec('${birOnsTl}')">1 ONS (~${binlikMetin(birOnsTl)} TL)</button>
+          <button type="button" class="poz-cip-btn" onclick="pozTlSec('${birOnsTl * 2}')">2 ONS (~${binlikMetin(birOnsTl * 2)} TL)</button>
+        `;
+      } else if (bistMu && canli) {
+        const birKontTl = Math.round(canli * 10);
+        cipHtml = `
+          <button type="button" class="poz-cip-btn" onclick="pozTlSec('${birKontTl}')">1 Kontrat (~${binlikMetin(birKontTl)} TL)</button>
+          <button type="button" class="poz-cip-btn" onclick="pozTlSec('${birKontTl * 2}')">2 Kontrat (~${binlikMetin(birKontTl * 2)} TL)</button>
+        `;
+      }
+      cipHtml += `<button type="button" class="poz-cip-btn" style="margin-left:auto;color:#475569;border-color:#cbd5e1;" onclick="pozModaldanReKurGec()">📌 Sadece RE Kur</button>`;
+
+      document.getElementById("pozModalBaslik").textContent = `💼 ${ad} — Pozisyon Aç (Talimat v8)`;
+      document.getElementById("pozModalGovde").innerHTML = `
+        <div class="poz-yon-secici">
+          <button id="btnYonLong" type="button" class="poz-yon-btn ${basYon === "LONG" ? "aktif-long" : ""}" onclick="pozYonSec('LONG')">🟢 LONG</button>
+          <button id="btnYonShort" type="button" class="poz-yon-btn ${basYon === "SHORT" ? "aktif-short" : ""}" onclick="pozYonSec('SHORT')">🔴 SHORT</button>
+        </div>
+        <div class="poz-iki-sutun" style="margin-top:8px;">
+          <div class="poz-alan-grup">
+            <label class="poz-etiket" for="pozGirisGirdi">Giriş Birim Fiyatı</label>
+            <input id="pozGirisGirdi" type="text" inputmode="decimal" class="poz-girdi" value="${htmlGuvenliYap(canliStr)}" oninput="pozAcOnizlemeYenile()" />
+          </div>
+          <div class="poz-alan-grup">
+            <label class="poz-etiket" for="pozTlGirdi">Poz. Büyüklüğü (TL)</label>
+            <input id="pozTlGirdi" type="text" inputmode="numeric" class="poz-girdi" value="${htmlGuvenliYap(varsayilanTl)}" oninput="pozAcOnizlemeYenile()" />
+          </div>
+        </div>
+        <div class="poz-cip-satir">${cipHtml}</div>
+        <div class="poz-iki-sutun" style="margin-top:8px;">
+          <div class="poz-alan-grup">
+            <label class="poz-etiket" for="pozSlGirdi">Özel SL (Boş = Otomatik)</label>
+            <input id="pozSlGirdi" type="text" class="poz-girdi" value="" placeholder="1.000 TL / Teknik" oninput="pozAcOnizlemeYenile()" />
+          </div>
+          <div class="poz-alan-grup">
+            <label class="poz-etiket" for="pozTpGirdi">Özel TP (Boş = Otomatik)</label>
+            <input id="pozTpGirdi" type="text" class="poz-girdi" value="" placeholder="2.000 TL / Teknik" oninput="pozAcOnizlemeYenile()" />
+          </div>
+        </div>
+        <div id="pozTalimatOnizleme" class="poz-kriter-kutu" style="margin-top:7px;"></div>
+        <div style="margin-top:8px;">${pozPinAlaniHtml()}</div>
+        <button id="pozGonderBtn" type="button" class="poz-gonder-btn ${basYon === "SHORT" ? "kirmizi" : "yesil"}" style="margin-top:10px;" onclick="pozAcGonder()">Pozisyon Takip'e Kaydet</button>
+      `;
+      pozDurumGoster("", "");
+      pozAcOnizlemeYenile();
+      document.getElementById("pozPerde").classList.add("acik");
+    }
+
+    function pozYonSec(yeniYon) {
+      if (!aktifPozModalDurum) return;
+      aktifPozModalDurum.yon = yeniYon;
+      const bL = document.getElementById("btnYonLong");
+      const bS = document.getElementById("btnYonShort");
+      const gBtn = document.getElementById("pozGonderBtn");
+      if (bL) bL.className = "poz-yon-btn" + (yeniYon === "LONG" ? " aktif-long" : "");
+      if (bS) bS.className = "poz-yon-btn" + (yeniYon === "SHORT" ? " aktif-short" : "");
+      if (gBtn) gBtn.className = "poz-gonder-btn " + (yeniYon === "SHORT" ? "kirmizi" : "yesil");
+      if (aktifPozModalDurum.mod === "AC") pozAcOnizlemeYenile();
+    }
+
+    function pozTlSec(tutar) {
+      const el = document.getElementById("pozTlGirdi");
+      if (el) { el.value = tutar; pozAcOnizlemeYenile(); }
+    }
+
+    function pozModaldanReKurGec() {
+      if (!aktifPozModalDurum || !aktifPozModalDurum.kartKaydi) return;
+      const kartKaydi = aktifPozModalDurum.kartKaydi;
+      const ad = kartKaydi.ad || "";
+      const v = kartKaydi.veri || {};
+      const hamFiyat = String(v.fiyat || "").match(/^\s*([\d.,]+)/);
+      const canli = hamFiyat ? sayiCozHarita(hamFiyat[1]) : null;
+      const canliStr = modalFiyatMetin(canli);
+      const basYon = aktifPozModalDurum.yon || "SHORT";
+
+      aktifPozModalDurum = { mod: "RE_KUR", kartKaydi: kartKaydi, yon: basYon };
+      document.getElementById("pozModalBaslik").textContent = `📌 ${ad} — RE Nöbeti Kur`;
+      document.getElementById("pozModalGovde").innerHTML = `
+        <div class="poz-yon-secici">
+          <button id="btnYonLong" type="button" class="poz-yon-btn ${basYon === "LONG" ? "aktif-long" : ""}" onclick="pozYonSec('LONG')">RE-LONG</button>
+          <button id="btnYonShort" type="button" class="poz-yon-btn ${basYon === "SHORT" ? "aktif-short" : ""}" onclick="pozYonSec('SHORT')">RE-SHORT</button>
+        </div>
+        <div class="poz-alan-grup" style="margin-top:8px;">
+          <label class="poz-etiket" for="pozReKurGirdi">RE Birim Fiyatı</label>
+          <input id="pozReKurGirdi" type="text" inputmode="decimal" class="poz-girdi" value="${htmlGuvenliYap(canliStr)}" />
+        </div>
+        <div style="margin-top:8px;">${pozPinAlaniHtml()}</div>
+        <button id="pozGonderBtn" type="button" class="poz-gonder-btn" style="margin-top:10px;" onclick="reKurGonder()">RE Nöbetini Kaydet</button>
+      `;
+      pozDurumGoster("", "");
+    }
+
+    /**
+     * AÇIK POZİSYON DÜZENLEME MODALI (SL/TP Güncelle | + Ekleme Yap | - Kısmi Kapat)
+     */
+    function pozDuzenleModalAc(kartIdx, ev) {
+      if (ev) ev.stopPropagation();
+      const kartKaydi = ekranKartlari[kartIdx];
+      if (!kartKaydi) return;
+      const p = kartKaydi.veri || {};
+      const ad = kartKaydi.ad || "";
+      const etiket = String(p.etiket || "");
+      const yon = /SHORT/i.test(etiket) ? "SHORT" : "LONG";
+
+      const hamFiyat = String(p.fiyat || "").match(/^\s*([\d.,]+)/);
+      const canli = hamFiyat ? sayiCozHarita(hamFiyat[1]) : null;
+      const canliStr = modalFiyatMetin(canli);
+
+      const mSl = etiket.match(/SL:([\d.,]+)/i);
+      const mTp = etiket.match(/TP:([\d.,]+)/i);
+      const mevcutSl = mSl ? modalFiyatMetin(sayiCozHarita(mSl[1])) : "";
+      const mevcutTp = mTp ? modalFiyatMetin(sayiCozHarita(mTp[1])) : "";
+
+      aktifPozModalDurum = { mod: "DUZENLE", altMod: "SL_TP", kartKaydi: kartKaydi, yon: yon, canliStr: canliStr, mevcutSl: mevcutSl, mevcutTp: mevcutTp };
+      pozDuzenleSekmeCiz("SL_TP");
+      document.getElementById("pozPerde").classList.add("acik");
+    }
+
+    function pozDuzenleSekmeCiz(altMod) {
+      if (!aktifPozModalDurum) return;
+      aktifPozModalDurum.altMod = altMod;
+      const ad = aktifPozModalDurum.kartKaydi.ad || "";
+      const yon = aktifPozModalDurum.yon;
+      const p = aktifPozModalDurum.kartKaydi.veri || {};
+
+      document.getElementById("pozModalBaslik").textContent = `⚙️ ${ad} (${yon}) — Pozisyon Yönetimi`;
+      let altAlanHtml = "";
+      if (altMod === "SL_TP") {
+        altAlanHtml = `
+          <div class="poz-iki-sutun" style="margin-top:8px;">
+            <div class="poz-alan-grup">
+              <label class="poz-etiket" for="duzSlGirdi">Yeni Stop-Loss (SL)</label>
+              <input id="duzSlGirdi" type="text" inputmode="decimal" class="poz-girdi" value="${htmlGuvenliYap(aktifPozModalDurum.mevcutSl)}" />
+            </div>
+            <div class="poz-alan-grup">
+              <label class="poz-etiket" for="duzTpGirdi">Yeni Hedef (TP)</label>
+              <input id="duzTpGirdi" type="text" inputmode="decimal" class="poz-girdi" value="${htmlGuvenliYap(aktifPozModalDurum.mevcutTp)}" />
+            </div>
+          </div>
+        `;
+      } else if (altMod === "EKLE") {
+        altAlanHtml = `
+          <div class="poz-iki-sutun" style="margin-top:8px;">
+            <div class="poz-alan-grup">
+              <label class="poz-etiket" for="duzFiyatGirdi">Ekleme Fiyatı</label>
+              <input id="duzFiyatGirdi" type="text" inputmode="decimal" class="poz-girdi" value="${htmlGuvenliYap(aktifPozModalDurum.canliStr)}" />
+            </div>
+            <div class="poz-alan-grup">
+              <label class="poz-etiket" for="duzTlGirdi">Eklenen Tutar (TL)</label>
+              <input id="duzTlGirdi" type="text" inputmode="numeric" class="poz-girdi" value="50000" />
+            </div>
+          </div>
+          <div class="poz-kriter-kutu" style="margin-top:6px;">Ağırlıklı ortalama maliyet ve Talimat v8 SL/TP otomatik yeniden hesaplanır.</div>
+        `;
+      } else {
+        altAlanHtml = `
+          <div class="poz-iki-sutun" style="margin-top:8px;">
+            <div class="poz-alan-grup">
+              <label class="poz-etiket" for="duzFiyatGirdi">Kısmi Kapanış Fiyatı</label>
+              <input id="duzFiyatGirdi" type="text" inputmode="decimal" class="poz-girdi" value="${htmlGuvenliYap(aktifPozModalDurum.canliStr)}" />
+            </div>
+            <div class="poz-alan-grup">
+              <label class="poz-etiket" for="duzTlGirdi">Azaltılan Tutar (TL)</label>
+              <input id="duzTlGirdi" type="text" inputmode="numeric" class="poz-girdi" value="50000" />
+            </div>
+          </div>
+          <div class="poz-alan-grup" style="margin-top:7px;">
+            <label class="poz-etiket" for="duzKzGirdi">Kısmi Kapanış Gerçekleşen K/Z (TL — Boşsa otomatik)</label>
+            <input id="duzKzGirdi" type="text" class="poz-girdi" value="" placeholder="Örn: +600 veya -450" />
+          </div>
+        `;
+      }
+
+      document.getElementById("pozModalGovde").innerHTML = `
+        <div class="poz-bilgi-kutu">${htmlGuvenliYap(String(p.etiket || ad))}</div>
+        <div class="tumu-sira-bar" style="margin-top:6px;">
+          <button type="button" class="tumu-sira-btn ${altMod === "SL_TP" ? "aktif" : ""}" onclick="pozDuzenleSekmeCiz('SL_TP')">SL / TP</button>
+          <button type="button" class="tumu-sira-btn ${altMod === "EKLE" ? "aktif" : ""}" onclick="pozDuzenleSekmeCiz('EKLE')">+ Ekleme</button>
+          <button type="button" class="tumu-sira-btn ${altMod === "KISMI_KAPAT" ? "aktif" : ""}" onclick="pozDuzenleSekmeCiz('KISMI_KAPAT')">- Kısmi Kapat</button>
+        </div>
+        ${altAlanHtml}
+        <div style="margin-top:8px;">${pozPinAlaniHtml()}</div>
+        <button id="pozGonderBtn" type="button" class="poz-gonder-btn" style="margin-top:10px;" onclick="pozDuzenleGonder()">Güncellemeyi Kaydet</button>
+      `;
+      pozDurumGoster("", "");
+    }
+
+    function pozKapatModalAc(kartIdx, ev) {
+      if (ev) ev.stopPropagation();
+      const kartKaydi = ekranKartlari[kartIdx];
+      if (!kartKaydi) return;
+      const p = kartKaydi.veri || {};
+      const ad = kartKaydi.ad || "";
+      const etiket = String(p.etiket || "");
+      const yon = /SHORT/i.test(etiket) ? "SHORT" : "LONG";
+
+      const hamFiyat = String(p.fiyat || "").match(/^\s*([\d.,]+)/);
+      const canli = hamFiyat ? sayiCozHarita(hamFiyat[1]) : null;
+      const canliStr = modalFiyatMetin(canli);
+
+      const mG = etiket.match(/G:([\d.,]+)/i);
+      const girisSayi = mG ? sayiCozHarita(mG[1]) : null;
+      const girisStr = modalFiyatMetin(girisSayi);
+      const mKz = String(p.nobetci || "").match(/\[K\/Z:\s*([+\-]?\d[\d.]*)\s*TL/i);
+      const tahminiKz = mKz ? mKz[1].replace(/\./g, "") : "";
+
+      aktifPozModalDurum = { mod: "KAPAT", kartKaydi: kartKaydi, yon: yon, girisStr: girisStr, canliStr: canliStr };
+
+      document.getElementById("pozModalBaslik").textContent = `✕ ${ad} (${yon}) — Pozisyonu Kapat`;
+      document.getElementById("pozModalGovde").innerHTML = `
+        <div class="poz-bilgi-kutu">
+          ${htmlGuvenliYap(etiket)}<br/>
+          Canlı Fiyat: <b>${htmlGuvenliYap(canliStr || "-")}</b> ${tahminiKz ? `· Tahmini K/Z: <b>${Number(tahminiKz) >= 0 ? "+" : ""}${htmlGuvenliYap(tahminiKz)} TL</b>` : ""}
+        </div>
+        <div class="poz-iki-sutun" style="margin-top:8px;">
+          <div class="poz-alan-grup">
+            <label class="poz-etiket" for="pozKapanisGirdi">Kapanış Birim Fiyatı</label>
+            <input id="pozKapanisGirdi" type="text" inputmode="decimal" class="poz-girdi" value="${htmlGuvenliYap(canliStr)}" />
+          </div>
+          <div class="poz-alan-grup">
+            <label class="poz-etiket" for="pozKzGirdi">Gerçekleşen K/Z (TL)</label>
+            <input id="pozKzGirdi" type="text" inputmode="text" class="poz-girdi" value="${htmlGuvenliYap(tahminiKz)}" placeholder="Örn: +1500 veya -600" />
+          </div>
+        </div>
+        <div class="poz-alan-grup" style="margin-top:8px;">
+          <label class="poz-etiket" for="pozReGirdi">Yeniden Giriş (RE-${yon}) — İsteğe Bağlı</label>
+          <input id="pozReGirdi" type="text" class="poz-girdi" value="" placeholder="Birim fiyat veya '1000 TL' (Boşsa RE kurulmaz)" />
+          <div class="poz-cip-satir">
+            ${girisStr ? `<button type="button" class="poz-cip-btn" onclick="document.getElementById('pozReGirdi').value='${htmlGuvenliYap(girisStr)}'">Giriş (${htmlGuvenliYap(girisStr)}) RE</button>` : ""}
+            ${canliStr ? `<button type="button" class="poz-cip-btn" onclick="document.getElementById('pozReGirdi').value='${htmlGuvenliYap(canliStr)}'">Çıkış (${htmlGuvenliYap(canliStr)}) RE</button>` : ""}
+            <button type="button" class="poz-cip-btn" onclick="document.getElementById('pozReGirdi').value='1000 TL'">1.000 TL Mesafe RE</button>
+          </div>
+        </div>
+        <div style="margin-top:8px;">${pozPinAlaniHtml()}</div>
+        <button id="pozGonderBtn" type="button" class="poz-gonder-btn kirmizi" style="margin-top:10px;" onclick="pozKapatGonder()">Pozisyonu Kapat &amp; Belgeyi Güncelle</button>
+      `;
+      pozDurumGoster("", "");
+      document.getElementById("pozPerde").classList.add("acik");
+    }
+
+    function reSilModalAc(kartIdx, ev) {
+      if (ev) ev.stopPropagation();
+      const kartKaydi = ekranKartlari[kartIdx];
+      if (!kartKaydi) return;
+      const ad = kartKaydi.ad || "";
+      aktifPozModalDurum = { mod: "RE_SIL", kartKaydi: kartKaydi };
+
+      document.getElementById("pozModalBaslik").textContent = `× ${ad} — RE Nöbetini Sil`;
+      document.getElementById("pozModalGovde").innerHTML = `
+        <div class="poz-bilgi-kutu">
+          <b>${htmlGuvenliYap(ad)}</b> için Pozisyon Takip belgesindeki Yeniden Giriş (RE) nöbeti silinecek.
+        </div>
+        <div style="margin-top:8px;">${pozPinAlaniHtml()}</div>
+        <button id="pozGonderBtn" type="button" class="poz-gonder-btn kirmizi" style="margin-top:10px;" onclick="reSilGonder()">RE Nöbetini Temizle</button>
+      `;
+      pozDurumGoster("", "");
+      document.getElementById("pozPerde").classList.add("acik");
+    }
+
+    function pozModalKapat(ev) {
+      if (ev) ev.stopPropagation();
+      aktifPozModalDurum = null;
+      document.getElementById("pozPerde").classList.remove("acik");
+    }
+
+    async function mobilKomutGonder(payload) {
+      const btn = document.getElementById("pozGonderBtn");
+      if (btn) btn.disabled = true;
+      pozDurumGoster("bilgi", "⏳ Pozisyon Takip belgesi ve canlı panel güncelleniyor...");
+      payload.istekId = Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+      try {
+        let yanit = null;
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            redirect: "follow",
+            body: JSON.stringify(payload)
+          });
+          yanit = await res.json();
+        } catch (_) {
+          const yedekUrl = API_URL + "?istek=mobil_islem&veri=" + encodeURIComponent(JSON.stringify(payload)) + "&t=" + Date.now();
+          const resYedek = await fetch(yedekUrl, { cache: "no-store" });
+          yanit = await resYedek.json();
+        }
+        if (!yanit || !yanit.ok) {
+          pozDurumGoster("hata", "⚠️ " + ((yanit && yanit.hata) || "İşlem tamamlanamadı."));
+          if (btn) btn.disabled = false;
+          return;
+        }
+        kayitliPinSakla(payload.pin);
+        if (payload.tlBuyukluk && aktifPozModalDurum && aktifPozModalDurum.kartKaydi && aktifPozModalDurum.kartKaydi.ad !== "ONS" && aktifPozModalDurum.kartKaydi.ad !== "BİST 30") {
+          kayitliTlSakla(payload.tlBuyukluk);
+        }
+        pozDurumGoster("basari", "✅ " + (yanit.mesaj || "Kaydedildi!"));
+        await veriyiCek();
+        setTimeout(() => {
+          pozModalKapat();
+          if (payload.islem === "POZ_AC" && tumuAcikMi) tumuCekmeceKapat();
+        }, 900);
+      } catch (err) {
+        pozDurumGoster("hata", "⚠️ Bağlantı hatası: " + (err.message || err));
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function aktifPinOku() {
+      const inp = document.getElementById("pozPinGirdi");
+      return (inp && inp.value.trim()) ? inp.value.trim() : kayitliPinGetir();
+    }
+
+    function pozAcGonder() {
+      if (!aktifPozModalDurum) return;
+      const pin = aktifPinOku();
+      if (!pin) { pozDurumGoster("hata", "Lütfen güvenlik PIN kodunuzu girin."); return; }
+      const giris = (document.getElementById("pozGirisGirdi").value || "").trim();
+      const tl    = (document.getElementById("pozTlGirdi").value || "").replace(/[^\d]/g, "");
+      const sl    = (document.getElementById("pozSlGirdi").value || "").trim();
+      const tp    = (document.getElementById("pozTpGirdi").value || "").trim();
+      if (!giris) { pozDurumGoster("hata", "Giriş fiyatı boş olamaz."); return; }
+      if (!tl || Number(tl) < 5000) { pozDurumGoster("hata", "Pozisyon büyüklüğü en az 5.000 TL olmalıdır."); return; }
+      mobilKomutGonder({
+        islem: "POZ_AC",
+        pin: pin,
+        kod: aktifPozModalDurum.kartKaydi.ad,
+        yon: aktifPozModalDurum.yon,
+        giris: giris,
+        tlBuyukluk: tl,
+        sl: sl,
+        tp: tp
+      });
+    }
+
+    function pozDuzenleGonder() {
+      if (!aktifPozModalDurum) return;
+      const pin = aktifPinOku();
+      if (!pin) { pozDurumGoster("hata", "Lütfen güvenlik PIN kodunuzu girin."); return; }
+      const altMod = aktifPozModalDurum.altMod || "SL_TP";
+      if (altMod === "SL_TP") {
+        const sl = (document.getElementById("duzSlGirdi").value || "").trim();
+        const tp = (document.getElementById("duzTpGirdi").value || "").trim();
+        mobilKomutGonder({ islem: "POZ_GUNCELLE", altIslem: "SL_TP", pin: pin, kod: aktifPozModalDurum.kartKaydi.ad, sl: sl, tp: tp });
+      } else {
+        const fiyat = (document.getElementById("duzFiyatGirdi").value || "").trim();
+        const tlTutar = (document.getElementById("duzTlGirdi").value || "").replace(/[^\d]/g, "");
+        const kzEl = document.getElementById("duzKzGirdi");
+        const gercekKzTl = kzEl ? (kzEl.value || "").trim() : "";
+        mobilKomutGonder({
+          islem: "POZ_GUNCELLE",
+          altIslem: altMod,
+          pin: pin,
+          kod: aktifPozModalDurum.kartKaydi.ad,
+          fiyat: fiyat,
+          tlTutar: tlTutar,
+          gercekKzTl: gercekKzTl
+        });
+      }
+    }
+
+    function pozKapatGonder() {
+      if (!aktifPozModalDurum) return;
+      const pin = aktifPinOku();
+      if (!pin) { pozDurumGoster("hata", "Lütfen güvenlik PIN kodunuzu girin."); return; }
+      const kapanis = (document.getElementById("pozKapanisGirdi").value || "").trim();
+      const kzTl    = (document.getElementById("pozKzGirdi").value || "").trim();
+      const reFiyat = (document.getElementById("pozReGirdi").value || "").trim();
+      mobilKomutGonder({
+        islem: "POZ_KAPAT",
+        pin: pin,
+        kod: aktifPozModalDurum.kartKaydi.ad,
+        kapanis: kapanis,
+        gercekKzTl: kzTl,
+        reFiyat: reFiyat
+      });
+    }
+
+    function reKurGonder() {
+      if (!aktifPozModalDurum) return;
+      const pin = aktifPinOku();
+      if (!pin) { pozDurumGoster("hata", "Lütfen güvenlik PIN kodunuzu girin."); return; }
+      const reFiyat = (document.getElementById("pozReKurGirdi").value || "").trim();
+      if (!reFiyat) { pozDurumGoster("hata", "RE birim fiyatı boş olamaz."); return; }
+      mobilKomutGonder({
+        islem: "POZ_RE_KUR",
+        pin: pin,
+        kod: aktifPozModalDurum.kartKaydi.ad,
+        yon: aktifPozModalDurum.yon,
+        reFiyat: reFiyat
+      });
+    }
+
+    function reSilGonder() {
+      if (!aktifPozModalDurum) return;
+      const pin = aktifPinOku();
+      if (!pin) { pozDurumGoster("hata", "Lütfen güvenlik PIN kodunuzu girin."); return; }
+      mobilKomutGonder({
+        islem: "POZ_RE_SIL",
+        pin: pin,
+        kod: aktifPozModalDurum.kartKaydi.ad
+      });
+    }
 
     veriyiCek();
     setTimeout(() => ozetVerisiniCek(false), 1500);
