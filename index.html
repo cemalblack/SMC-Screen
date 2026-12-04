@@ -1647,6 +1647,103 @@
       return vadePuan + kalitePuan + rrPuan + tepkiPuan + hareketPuan + gucPuan + sinyalBonus;
     }
 
+    // Sinyal Sekmesi İçin Fırsat Kalitesi Puanlayıcı (Hiçbir sinyali gizlemez; iç dalgası korunan ve önü açık olanı üste taşır)
+    function sinyalFirsatPuaniHesapla(h, gunlukPct, sinyalYon) {
+      const hedefYon = (sinyalYon === "SAT") ? "SHORT" : "LONG";
+      const ic  = String(h.icDalga || "");
+      const ust = String(h.ustYapi || h.tf2Ozet || "");
+      const ana = String(h.anaYon || "");
+
+      const icLong  = /Long/i.test(ic)  || ic.includes("↗");
+      const icShort = /Short/i.test(ic) || ic.includes("↘");
+      const icUyum  = hedefYon === "LONG" ? icLong : icShort;
+      const icTers  = hedefYon === "LONG" ? icShort : icLong;
+
+      // 0) Anlık İç Dalga Uyumu (-25..+15 Puan)
+      const icUyumPuan = icUyum ? 15 : (icTers ? -25 : 0);
+
+      // 1) Üst (60dk) ve Orta (15dk) Vade Uyumu (0..32 Puan)
+      const ustUyum = hedefYon === "LONG"
+        ? (ust.includes("🟢") || /L-BOS|L-CHOCH/i.test(ust))
+        : (ust.includes("🔴") || /S-BOS|S-CHOCH/i.test(ust));
+      const anaUyum = hedefYon === "LONG"
+        ? (ana.includes("🟢") || /LONG/i.test(ana))
+        : (ana.includes("🔴") || /SHORT/i.test(ana));
+      let vadePuan = 0;
+      if (ustUyum && anaUyum) vadePuan = 32;
+      else if (ustUyum)       vadePuan = 20;
+      else if (anaUyum)       vadePuan = 10;
+
+      // 2) Önündeki Kâr Alanı: Hedef Kalitesi (0..32) + R:R (-18..+16)
+      const mKal = String(h.kalite || "").match(/(\d{1,3})/);
+      const kaliteSayi = mKal ? Math.min(100, parseInt(mKal[1], 10)) : 0;
+      const kalitePuan = icTers ? (kaliteSayi * 0.10) : (kaliteSayi * 0.32);
+
+      const mRr = String(h.rr || "").match(/(\d+(?:[.,]\d+)?)x/i);
+      const rrSayi = mRr ? parseFloat(mRr[1].replace(",", ".")) : 0;
+      let rrPuan = -10;
+      if (!icTers) {
+        if (rrSayi >= 1.5)      rrPuan = Math.min(16, rrSayi * 2.5);
+        else if (rrSayi >= 1.2) rrPuan = 3;
+        else if (rrSayi > 0)    rrPuan = -18;
+      }
+
+      // 3) Taze OB Tepkisi & Tükenmişlik Kalkanı (-25..+14 Puan)
+      const tepkiPuan = (icUyum && /Tepki/i.test(ic)) ? 7 : 0;
+      const gecerliPct = (gunlukPct <= -900) ? 0 : gunlukPct;
+      const yonluPct = hedefYon === "LONG" ? gecerliPct : (-gecerliPct);
+      let hareketPuan = -3;
+      if (yonluPct >= -0.5 && yonluPct <= 1.8) {
+        hareketPuan = 7;
+      } else if (yonluPct > 1.8 && yonluPct <= 3.0) {
+        hareketPuan = 0;
+      } else if (yonluPct > 3.0) {
+        hareketPuan = -Math.min(25, (yonluPct - 2.5) * 8);
+      }
+
+      // 4) SMC %Güç Desteği (0..10 Puan)
+      const mGuc = String(h.guc || "").match(/(\d{1,3})/);
+      const gucSayi = mGuc ? Math.min(100, parseInt(mGuc[1], 10)) : 0;
+      const gucPuan = gucSayi * 0.10;
+
+      return icUyumPuan + vadePuan + kalitePuan + rrPuan + tepkiPuan + hareketPuan + gucPuan;
+    }
+
+    // Baskın Sinyal Yönü Pusulası: Önce BİST 30'un anlık İç Dalga yönü, nötrse sinyal çoğunluğu, eşitse BİST 30 15dk Ana Yönü
+    function baskinSinyalYonuBelirle(veri, yonListesi) {
+      const gostergeler = Array.isArray(veri && veri.anaGostergeler) ? veri.anaGostergeler : [];
+      const bistKart = gostergeler.find(g => kisaAdTemizle(g.etiket) === "BİST 30") || null;
+
+      if (bistKart) {
+        const bIc = String(bistKart.icDalga || "");
+        if (/Short/i.test(bIc) || bIc.includes("↘")) return "SAT";
+        if (/Long/i.test(bIc)  || bIc.includes("↗")) return "AL";
+      }
+
+      let alSayi = 0, satSayi = 0;
+      (yonListesi || []).forEach(y => {
+        if (y === "SAT") satSayi++;
+        else if (y === "AL") alSayi++;
+      });
+      if (satSayi > alSayi) return "SAT";
+      if (alSayi > satSayi) return "AL";
+
+      if (bistKart) {
+        const bAna = String(bistKart.anaYon || "");
+        if (bAna.includes("🔴") || /SHORT/i.test(bAna)) return "SAT";
+        if (bAna.includes("🟢") || /LONG/i.test(bAna))  return "AL";
+        const mPct = String(bistKart.fiyat || "").match(/\(%?([+\-]?\d+(?:[.,]\d+)?)\)/);
+        if (mPct && parseFloat(mPct[1].replace(",", ".")) < 0) return "SAT";
+      }
+      return "AL";
+    }
+
+    function saatMetniniDakikayaCevir(saatStr) {
+      const m = String(saatStr || "").match(/(\d{1,2}):(\d{2})/);
+      if (!m) return -1;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+
     // =========================================================================
     // ZAMAN AYRIŞTIRICI VE "50 sn önce / 2 dk önce / 1 saat önce" HESAPLAYICI
     // =========================================================================
@@ -1961,16 +2058,67 @@
         };
       }).filter(x => x.kod && x.kod !== "ONS" && x.kod !== "BİST 30");
 
-      const alarmPusuGrubu = islenmis
-        .filter(x => x.sinifBilgi.ustGrupMu)
-        .sort((a, b) => (a.sinifBilgi.seviye - b.sinifBilgi.seviye) || a.kod.localeCompare(b.kod, "tr"));
+      const aktifHamGrup = islenmis.filter(x => x.sinifBilgi.ustGrupMu);
+      const aktifYonBul = (item) => (item.sinifBilgi && item.sinifBilgi.rozetSinif === "durum-asat") ? "SAT" : "AL";
+      const baskinAktifYon = baskinSinyalYonuBelirle(veri, aktifHamGrup.map(aktifYonBul));
+
+      const alarmPusuGrubu = aktifHamGrup
+        .map(x => {
+          const sYon = aktifYonBul(x);
+          return Object.assign({}, x, {
+            _aktifYon: sYon,
+            _sinyalFirsatSkor: sinyalFirsatPuaniHesapla(x.veri, x.gunlukPct, sYon)
+          });
+        })
+        .sort((a, b) => {
+          const aYonSira = (a._aktifYon === baskinAktifYon) ? 0 : 1;
+          const bYonSira = (b._aktifYon === baskinAktifYon) ? 0 : 1;
+          if (aYonSira !== bYonSira) return aYonSira - bYonSira;
+          if (b._sinyalFirsatSkor !== a._sinyalFirsatSkor) return b._sinyalFirsatSkor - a._sinyalFirsatSkor;
+          return a.kod.localeCompare(b.kod, "tr");
+        });
 
       const aktifKodSet = new Set(alarmPusuGrubu.map(x => x.kod));
 
-      // Bugün sinyal vermiş ama şu an aktif giriş penceresinden çıkmış hisseler (en son çalandan eskiye)
-      const bugunGecmisGrubu = islenmis
-        .filter(x => !aktifKodSet.has(x.kod) && Boolean(x.gunlukKayit))
-        .sort((a, b) => Number(b.gunlukKayit.zamanMs || 0) - Number(a.gunlukKayit.zamanMs || 0));
+      // Bugün sinyal vermiş ama şu an aktif giriş penceresinden çıkmış hisseler:
+      // Sıralama: 1) Sürüyor (Baskın yön [BİST 30 yönü] üstte -> Fırsat Kalitesi yüksekten düşüğe) -> 2) Stop -> 3) Hedef
+      const gecmisHamGrup = islenmis.filter(x => !aktifKodSet.has(x.kod) && Boolean(x.gunlukKayit));
+      const suruyorYonler = gecmisHamGrup
+        .filter(x => x.gunlukKayit && x.gunlukKayit.durum !== "STOP" && x.gunlukKayit.durum !== "HEDEF")
+        .map(x => String(x.gunlukKayit.yon || "").toUpperCase());
+      const baskinGecmisYon = baskinSinyalYonuBelirle(veri, suruyorYonler);
+
+      const durumOncelik = (d) => (d === "STOP" ? 2 : (d === "HEDEF" ? 3 : 1));
+
+      const bugunGecmisGrubu = gecmisHamGrup
+        .map(x => {
+          const gk = x.gunlukKayit || {};
+          const sYon = String(gk.yon || "AL").toUpperCase() === "SAT" ? "SAT" : "AL";
+          const dKod = durumOncelik(gk.durum);
+          const fSkor = dKod === 1 ? sinyalFirsatPuaniHesapla(x.veri, x.gunlukPct, sYon) : 0;
+          return Object.assign({}, x, {
+            _gecmisDurumSira: dKod,
+            _gecmisYon: sYon,
+            _sinyalFirsatSkor: fSkor,
+            _sonucDk: saatMetniniDakikayaCevir(gk.sonucSaat || gk.saat || "")
+          });
+        })
+        .sort((a, b) => {
+          if (a._gecmisDurumSira !== b._gecmisDurumSira) {
+            return a._gecmisDurumSira - b._gecmisDurumSira;
+          }
+          // 1) SÜRÜYOR: Önce baskın yön (BİST 30 yönü), kendi içinde Fırsat Kalitesi yüksekten düşüğe
+          if (a._gecmisDurumSira === 1) {
+            const aYonSira = (a._gecmisYon === baskinGecmisYon) ? 0 : 1;
+            const bYonSira = (b._gecmisYon === baskinGecmisYon) ? 0 : 1;
+            if (aYonSira !== bYonSira) return aYonSira - bYonSira;
+            if (b._sinyalFirsatSkor !== a._sinyalFirsatSkor) return b._sinyalFirsatSkor - a._sinyalFirsatSkor;
+            return (Number(b.gunlukKayit.zamanMs || 0) - Number(a.gunlukKayit.zamanMs || 0)) || a.kod.localeCompare(b.kod, "tr");
+          }
+          // 2) STOP ve 3) HEDEF: Kendi içinde en son sonuçlanandan eskiye
+          if (b._sonucDk !== a._sonucDk) return b._sonucDk - a._sonucDk;
+          return (Number(b.gunlukKayit.zamanMs || 0) - Number(a.gunlukKayit.zamanMs || 0)) || a.kod.localeCompare(b.kod, "tr");
+        });
 
       // Hareket % ve Long/Short modlarında sinyaller ayrılmaz; TÜM hisseler tek listede kendi kuralına göre sıralanır
       let siraliTamListe = islenmis.slice();
@@ -3444,7 +3592,7 @@
         sagRozetler.push(`<span class="hisse-durum-etiket ${sb.rozetSinif}">${htmlGuvenliYap(sb.rozetMetin)}</span>`);
       } else if (gk) {
         const akSinif = gk.durum === "HEDEF" ? "durum-akibet-hedef" : (gk.durum === "STOP" ? "durum-akibet-stop" : "durum-akibet-suruyor");
-        const akMetin = gk.durum === "HEDEF" ? "✅ HEDEF" : (gk.durum === "STOP" ? "🛑 STOP" : `🕒 ${gk.saat} ${gk.yon}`);
+        const akMetin = gk.durum === "HEDEF" ? "✅ HEDEF" : (gk.durum === "STOP" ? "🛑 STOP" : `⏳ ${gk.saat} ${gk.yon}`);
         sagRozetler.push(`<span class="hisse-durum-etiket ${akSinif}">${htmlGuvenliYap(akMetin)}</span>`);
       }
 
@@ -3457,7 +3605,7 @@
           ? `✅ Hedef Görüldü (${gk.sonucSaat || "-"}) · %${gtrStr}`
           : gk.durum === "STOP"
             ? `🛑 Stop Oldu (${gk.sonucSaat || "-"}) · %${gtrStr}`
-            : `⏳ Sürüyor · Şimdi %${gtrStr} (En iyi: %+${Number(gk.enIyiPct || 0).toFixed(2)})`;
+            : `Şimdi %${gtrStr} (En iyi: %+${Number(gk.enIyiPct || 0).toFixed(2)})`;
         const girStr = Number(gk.giris || 0) >= 1000 ? Number(gk.giris).toFixed(1) : Number(gk.giris || 0).toFixed(2);
         const slStr  = Number(gk.sl || 0) >= 1000 ? Number(gk.sl).toFixed(1) : Number(gk.sl || 0).toFixed(2);
         const tpStr  = Number(gk.tp || 0) >= 1000 ? Number(gk.tp).toFixed(1) : Number(gk.tp || 0).toFixed(2);
@@ -3576,7 +3724,7 @@
             bilgiYok.textContent = "⚪ Şu an aktif giriş penceresinde sinyal bulunmuyor.";
             govdeEl.appendChild(bilgiYok);
           }
-          bolumBasligiEkle(govdeEl, `🕒 Bugün Sinyal Verenler — Akıbet (${ozet.bugunGecmisGrubu.length})`, ilkYazildi ? "" : "ilk", "");
+          bolumBasligiEkle(govdeEl, `Bugün Sinyal Verenler — Akıbet (${ozet.bugunGecmisGrubu.length})`, ilkYazildi ? "" : "ilk", "");
           ozet.bugunGecmisGrubu.forEach(item => {
             govdeEl.appendChild(hisseKartiOlustur(item));
           });
