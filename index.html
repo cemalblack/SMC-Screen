@@ -54,6 +54,70 @@
       text-transform: none;
       margin-left: auto;
     }
+    .bolum-ayirici.bolum-ozet-serit {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .bolum-dagilim-satir {
+      font-size: 11.8px;
+      font-weight: 800;
+      color: #334155;
+      letter-spacing: 0.3px;
+      line-height: 1.25;
+    }
+
+    /* Sinyal Sekmesi Alt Grup Başlığı + Aşağıyı Kucaklayan Yarım Çerçeve (Nötr & İkonsuz) */
+    .sinyal-alt-grup {
+      position: relative;
+      margin: 11px 0 15px 0;
+    }
+    .sinyal-alt-grup-baslik {
+      position: relative;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: 1.6px solid #94a3b8;
+      border-bottom: none;
+      border-radius: 11px 11px 0 0;
+      padding: 7px 12px 6.5px 12px;
+      font-size: 12.6px;
+      font-weight: 900;
+      letter-spacing: 0.55px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    /* Sağ üstten aşağı doğru inen kısa kucaklama kolu (yarım çerçeve sağ kanadı) */
+    .sinyal-alt-grup-baslik::after {
+      content: "";
+      position: absolute;
+      right: -1.6px;
+      top: 100%;
+      width: 1.6px;
+      height: 18px;
+      background: linear-gradient(to bottom, #94a3b8 40%, rgba(148, 163, 184, 0) 100%);
+      pointer-events: none;
+    }
+    /* Sol kenardan son kartın altına inen ve altta kısa kancayla kapanan yarım çerçeve gövdesi */
+    .sinyal-alt-grup-govde {
+      position: relative;
+      border-left: 2.2px solid #94a3b8;
+      border-bottom-left-radius: 11px;
+      padding: 8px 0 8px 9px;
+    }
+    .sinyal-alt-grup-govde::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 34px;
+      height: 2.2px;
+      background: linear-gradient(to right, #94a3b8 55%, rgba(148, 163, 184, 0) 100%);
+      border-radius: 0 0 0 11px;
+      pointer-events: none;
+    }
+    .sinyal-alt-grup-govde .kart:last-child {
+      margin-bottom: 2px;
+    }
 
     .nakit-serit {
       background: #ffffff;
@@ -903,6 +967,8 @@
        KARTLAR İÇİN 2 TIK BÜYÜTME MODLARI (Aa+ ve Aa++ — Dağılmayan Esnek Yapı)
        ====================================================================== */
     body.kart-kademe-1 .bolum-ayirici { font-size: 14.5px; padding: 9px 12px; }
+    body.kart-kademe-1 .bolum-dagilim-satir { font-size: 13px; }
+    body.kart-kademe-1 .sinyal-alt-grup-baslik { font-size: 13.8px; padding: 8px 13px 7.5px 13px; }
     body.kart-kademe-1 .bolum-zaman-etiket,
     body.kart-kademe-1 .kart-zaman-etiket { font-size: 13px; }
     body.kart-kademe-1 .on-sayfa-sinyal-baslik { font-size: 13.4px; }
@@ -932,6 +998,8 @@
     body.kart-kademe-2 .kart { padding: 11px 13px; }
     body.kart-kademe-2 .ana-piyasa-satir { padding: 10px 13px; }
     body.kart-kademe-2 .bolum-ayirici { font-size: 15.8px; padding: 10px 13px; }
+    body.kart-kademe-2 .bolum-dagilim-satir { font-size: 14.2px; }
+    body.kart-kademe-2 .sinyal-alt-grup-baslik { font-size: 15px; padding: 9px 14px 8.5px 14px; }
     body.kart-kademe-2 .bolum-zaman-etiket,
     body.kart-kademe-2 .kart-zaman-etiket { font-size: 14.2px; }
     body.kart-kademe-2 .on-sayfa-sinyal-baslik { font-size: 14.5px; }
@@ -2139,6 +2207,7 @@
         toplam: islenmis.length,
         alarmPusuGrubu: alarmPusuGrubu,
         bugunGecmisGrubu: bugunGecmisGrubu,
+        baskinGecmisYon: baskinGecmisYon,
         tamListe: siraliTamListe,
         doGetGuncelMi: doGetGuncelMi
       };
@@ -3678,7 +3747,7 @@
         ? "Tüm Hisseler • Hareket |%|"
         : (aktifTumuSiralama === "dalga"
             ? (aktifDalgaYon === "LONG" ? "İç Dalga Long • Fırsat Sıralı" : "İç Dalga Short • Fırsat Sıralı")
-            : "Aktif Sinyaller & Günlük Akıbet");
+            : "Aktif & Bugün Sinyal Verenler");
       if (altBilgiEl) {
         if (hisseHamZaman) {
           altBilgiEl.setAttribute("data-zaman", String(hisseHamZaman));
@@ -3706,11 +3775,11 @@
         return;
       }
 
-      // SEKME 3: SİNYAL (Yalnızca Aktif AL/SAT Sinyalleri + Bugün Sinyal Verenler Akıbeti)
+      // SEKME 3: SİNYAL (Aktif AL/SAT Sinyalleri + Bugün Sinyal Verenler 4 Alt Grup)
       if (aktifTumuSiralama === "sinyal") {
         let ilkYazildi = false;
         if (ozet.alarmPusuGrubu.length > 0) {
-          bolumBasligiEkle(govdeEl, `Aktif AL / SAT Sinyalleri (${ozet.alarmPusuGrubu.length})`, "ilk", "");
+          bolumBasligiEkle(govdeEl, `AKTİF AL / SAT SİNYALLERİ (${ozet.alarmPusuGrubu.length})`, "ilk", "");
           ozet.alarmPusuGrubu.forEach(item => {
             govdeEl.appendChild(hisseKartiOlustur(item));
           });
@@ -3724,10 +3793,65 @@
             bilgiYok.textContent = "⚪ Şu an aktif giriş penceresinde sinyal bulunmuyor.";
             govdeEl.appendChild(bilgiYok);
           }
-          bolumBasligiEkle(govdeEl, `Bugün Sinyal Verenler — Akıbet (${ozet.bugunGecmisGrubu.length})`, ilkYazildi ? "" : "ilk", "");
-          ozet.bugunGecmisGrubu.forEach(item => {
-            govdeEl.appendChild(hisseKartiOlustur(item));
+
+          const gecmisListe = ozet.bugunGecmisGrubu;
+          const alGrup    = gecmisListe.filter(x => x._gecmisDurumSira === 1 && x._gecmisYon === "AL");
+          const satGrup   = gecmisListe.filter(x => x._gecmisDurumSira === 1 && x._gecmisYon === "SAT");
+          const stopGrup  = gecmisListe.filter(x => x._gecmisDurumSira === 2);
+          const hedefGrup = gecmisListe.filter(x => x._gecmisDurumSira === 3);
+
+          // Üst Özet Başlığı: BUGÜN SİNYAL VERENLER - 14 + yalnızca sıfırdan büyük olan kalemler
+          const dagilimParcalar = [];
+          if (alGrup.length > 0)    dagilimParcalar.push(`AL (${alGrup.length})`);
+          if (satGrup.length > 0)   dagilimParcalar.push(`SAT (${satGrup.length})`);
+          if (stopGrup.length > 0)  dagilimParcalar.push(`STOP (${stopGrup.length})`);
+          if (hedefGrup.length > 0) dagilimParcalar.push(`HEDEF (${hedefGrup.length})`);
+
+          const anaSerit = document.createElement("div");
+          anaSerit.className = "bolum-ayirici bolum-ozet-serit" + (ilkYazildi ? "" : " ilk-bolum");
+          anaSerit.innerHTML = `
+            <span class="bolum-baslik-metin">BUGÜN SİNYAL VERENLER - ${gecmisListe.length}</span>
+            ${dagilimParcalar.length > 0 ? `<span class="bolum-dagilim-satir">${htmlGuvenliYap(dagilimParcalar.join(" · "))}</span>` : ""}
+          `;
+          govdeEl.appendChild(anaSerit);
+
+          // Alt Gruplar: Baskın yön (BİST 30 yönü) önce -> Diğer yön -> STOP OLANLAR -> HEDEFE ULAŞANLAR
+          // Sıfır adetli hiçbir başlık oluşturulmaz; başlıkların solunda ikon veya renkli işaret bulunmaz.
+          const baskinSatMi = (ozet.baskinGecmisYon === "SAT");
+          const altGruplar = baskinSatMi
+            ? [
+                { baslik: "SAT SİNYALLERİ",   liste: satGrup },
+                { baslik: "AL SİNYALLERİ",    liste: alGrup },
+                { baslik: "STOP OLANLAR",     liste: stopGrup },
+                { baslik: "HEDEFE ULAŞANLAR", liste: hedefGrup }
+              ]
+            : [
+                { baslik: "AL SİNYALLERİ",    liste: alGrup },
+                { baslik: "SAT SİNYALLERİ",   liste: satGrup },
+                { baslik: "STOP OLANLAR",     liste: stopGrup },
+                { baslik: "HEDEFE ULAŞANLAR", liste: hedefGrup }
+              ];
+
+          altGruplar.forEach(gr => {
+            if (!gr.liste || gr.liste.length === 0) return;
+            const grupKapsul = document.createElement("div");
+            grupKapsul.className = "sinyal-alt-grup";
+
+            const grupBaslik = document.createElement("div");
+            grupBaslik.className = "sinyal-alt-grup-baslik";
+            grupBaslik.textContent = `${gr.baslik} (${gr.liste.length})`;
+            grupKapsul.appendChild(grupBaslik);
+
+            const grupGovde = document.createElement("div");
+            grupGovde.className = "sinyal-alt-grup-govde";
+            gr.liste.forEach(item => {
+              grupGovde.appendChild(hisseKartiOlustur(item));
+            });
+            grupKapsul.appendChild(grupGovde);
+
+            govdeEl.appendChild(grupKapsul);
           });
+
           ilkYazildi = true;
         }
 
