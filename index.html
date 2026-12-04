@@ -21,24 +21,27 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Bölüm Ayırıcı Etiketler */
+    /* Belirgin Bölüm Başlık Şeritleri (Açık Pozisyonlar & Liste Bölümleri) */
     .bolum-ayirici {
       display: flex;
-      align-items: baseline;
+      align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #334155;
-      letter-spacing: 0.5px;
-      margin: 12px 2px 6px 2px;
-      padding-top: 8px;
-      border-top: 1.5px solid #cbd5e1;
+      gap: 6px;
+      background: linear-gradient(90deg, #e2e8f0 0%, #eef2f6 100%);
+      border: 1.4px solid #cbd5e1;
+      border-left: 5px solid #1e293b;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 13px 0 8px 0;
+      font-size: 13.2px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.45px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
     .bolum-ayirici.ilk-bolum {
       margin-top: 2px;
-      padding-top: 0;
-      border-top: none;
     }
     .bolum-baslik-metin {
       text-transform: uppercase;
@@ -46,9 +49,10 @@
     .bolum-zaman-etiket {
       font-size: 11.5px;
       font-weight: 700;
-      color: #64748b;
+      color: #475569;
       letter-spacing: 0.1px;
       text-transform: none;
+      margin-left: auto;
     }
 
     .nakit-serit {
@@ -72,19 +76,17 @@
       margin-bottom: 8px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
-    /* Birleşik ve Simetrik Mavi Çerçeveli Ana Piyasa Bloğu (Başlık + ONS ─── ◆ ─── BİST 30) */
+    /* Dış Mavi Çerçeveli Ana Piyasa Bloğu + İçeride Ayrı Çerçeveli ONS & BİST 30 Kutuları */
     .ana-piyasa-cerceve {
-      background: #f5f9fd;
-      border: 1.5px solid #0284c7;
-      border-radius: 12px;
+      background: #eaf4fc;
+      border: 1.6px solid #0284c7;
+      border-radius: 13px;
       margin: 2px 0 11px 0;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(2, 132, 199, 0.08);
+      box-shadow: 0 1px 4px rgba(2, 132, 199, 0.09);
     }
     .bolum-ayirici.cerceve-sonrasi {
-      margin-top: 10px;
-      padding-top: 0;
-      border-top: none;
+      margin-top: 12px;
     }
     .ana-piyasa-baslik {
       display: flex;
@@ -152,34 +154,77 @@
       color: #ffffff;
       border-color: #0369a1;
     }
-    .ana-piyasa-satir {
-      padding: 7px 12px 7.5px 12px;
-    }
-    .ana-piyasa-ayirici {
+    .ana-piyasa-ic-liste {
+      padding: 8px 9px 9px 9px;
       display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ana-piyasa-satir {
+      background: #ffffff;
+      border: 1.4px solid #7dd3fc;
+      border-left: 4.5px solid #0284c7;
+      border-radius: 10px;
+      padding: 8px 11px;
+      box-shadow: 0 1px 2px rgba(2, 132, 199, 0.06);
+    }
+
+    /* Ön Sayfa Kompakt Aktif Sinyaller Kutusu (Sinyal Yoksa Gizlenir) */
+    .on-sayfa-sinyal-kutu {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-left: 5px solid #0284c7;
+      border-radius: 12px;
+      padding: 8px 11px 9px 11px;
+      margin: 0 0 11px 0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+    }
+    .on-sayfa-sinyal-ust {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 0 14px;
-      margin: 0;
-      user-select: none;
+      margin-bottom: 6px;
     }
-    .ana-piyasa-ayirici::before,
-    .ana-piyasa-ayirici::after {
-      content: "";
-      flex: 1;
-      height: 1px;
+    .on-sayfa-sinyal-baslik {
+      font-size: 12.2px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
     }
-    .ana-piyasa-ayirici::before {
-      background: linear-gradient(to right, rgba(2, 132, 199, 0.08), rgba(2, 132, 199, 0.48));
-    }
-    .ana-piyasa-ayirici::after {
-      background: linear-gradient(to left, rgba(2, 132, 199, 0.08), rgba(2, 132, 199, 0.48));
-    }
-    .ana-piyasa-elmas {
-      font-size: 9px;
-      line-height: 1;
+    .on-sayfa-sinyal-ipucu {
+      font-size: 11.4px;
+      font-weight: 800;
       color: #0284c7;
-      opacity: 0.9;
+    }
+    .on-sayfa-sinyal-liste {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .on-sayfa-sinyal-hap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+    }
+    .sinyal-hap-al {
+      background: #dcfce7;
+      color: #166534;
+      border: 1.2px solid #86efac;
+    }
+    .sinyal-hap-sat {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1.2px solid #fca5a5;
     }
     .kart-re {
       background: #eef2ff;
@@ -857,9 +902,11 @@
     /* ======================================================================
        KARTLAR İÇİN 2 TIK BÜYÜTME MODLARI (Aa+ ve Aa++ — Dağılmayan Esnek Yapı)
        ====================================================================== */
-    body.kart-kademe-1 .bolum-ayirici,
+    body.kart-kademe-1 .bolum-ayirici { font-size: 14.5px; padding: 9px 12px; }
     body.kart-kademe-1 .bolum-zaman-etiket,
     body.kart-kademe-1 .kart-zaman-etiket { font-size: 13px; }
+    body.kart-kademe-1 .on-sayfa-sinyal-baslik { font-size: 13.4px; }
+    body.kart-kademe-1 .on-sayfa-sinyal-hap { font-size: 13.8px; padding: 5px 10px; }
     body.kart-kademe-1 .ana-piyasa-baslik { font-size: 14.5px; padding: 10px 11px 9.5px 13px; }
     body.kart-kademe-1 .sembol-baslik { font-size: 21px; }
     body.kart-kademe-1 .ana-piyasa-satir .sembol-baslik { font-size: 19.2px; }
@@ -883,10 +930,12 @@
     body.kart-kademe-1 .viop-makas-satir { font-size: 13.6px; }
 
     body.kart-kademe-2 .kart { padding: 11px 13px; }
-    body.kart-kademe-2 .ana-piyasa-satir { padding: 9px 13px 9.5px 13px; }
-    body.kart-kademe-2 .bolum-ayirici,
+    body.kart-kademe-2 .ana-piyasa-satir { padding: 10px 13px; }
+    body.kart-kademe-2 .bolum-ayirici { font-size: 15.8px; padding: 10px 13px; }
     body.kart-kademe-2 .bolum-zaman-etiket,
     body.kart-kademe-2 .kart-zaman-etiket { font-size: 14.2px; }
+    body.kart-kademe-2 .on-sayfa-sinyal-baslik { font-size: 14.5px; }
+    body.kart-kademe-2 .on-sayfa-sinyal-hap { font-size: 15px; padding: 5.5px 11px; }
     body.kart-kademe-2 .ana-piyasa-baslik { font-size: 15.6px; padding: 10.5px 11px 10px 13px; }
     body.kart-kademe-2 .sembol-baslik { font-size: 23.5px; }
     body.kart-kademe-2 .ana-piyasa-satir .sembol-baslik { font-size: 21.5px; }
@@ -994,6 +1043,11 @@
       background: #dc2626;
       color: #ffffff;
       border-color: #b91c1c;
+    }
+    .tumu-sira-btn.canli-sinyal-var:not(.aktif) {
+      background: #eff6ff;
+      color: #0369a1;
+      border-color: #38bdf8;
     }
 
     /* Bugün Sinyal Verenler - Akıbet Şeridi */
@@ -1262,7 +1316,7 @@
       <div class="ozet-baslik-satir">
         <div class="tumu-baslik-grup">
           <div id="tumuAnaBaslik" class="tumu-ana-baslik">📊 BIST 30 Tümü</div>
-          <div id="tumuAltBilgi" class="tumu-alt-bilgi">Aktif AL / SAT üstte • Diğerleri A–Z</div>
+          <div id="tumuAltBilgi" class="tumu-alt-bilgi">Hareket |%| sıralı</div>
         </div>
         <div class="ozet-buton-grup" style="gap: 9px;">
           <button type="button" class="ozet-btn ozet-btn-boyut kart-boyut-btn" onclick="kartYaziBoyutuDegistir(event)">Aa</button>
@@ -1272,7 +1326,7 @@
       <div class="tumu-sira-bar" role="tablist" aria-label="Hisse Sıralama">
         <button id="siraBtnHareket" type="button" class="tumu-sira-btn aktif" onclick="tumuSiralamaDegistir('hareket', event)">Hareket %</button>
         <button id="siraBtnDalga"   type="button" class="tumu-sira-btn" onclick="tumuDalgaButonTiklandi(event)">🟢 Long ⇄</button>
-        <button id="siraBtnAz"      type="button" class="tumu-sira-btn" onclick="tumuSiralamaDegistir('az', event)">A–Z</button>
+        <button id="siraBtnSinyal"  type="button" class="tumu-sira-btn" onclick="tumuSiralamaDegistir('sinyal', event)">Sinyal</button>
       </div>
     </div>
     <div id="tumuGovde" class="tumu-icerik-alani">
@@ -1349,7 +1403,7 @@
     let aktifHaritaAnahtar = null;
     let tumuAcikMi = false;
     let tumuHistoryItildiMi = false;
-    let aktifTumuSiralama = "hareket"; // "hareket" | "dalga" | "az"
+    let aktifTumuSiralama = "hareket"; // "hareket" | "dalga" | "sinyal"
     let aktifDalgaYon = "LONG"; // "LONG" | "SHORT"
     let aktifPozModalDurum = null;
 
@@ -1452,9 +1506,9 @@
       } catch (_) {}
       try {
         const kSira = localStorage.getItem("TUMU_SIRALAMA_MOD");
-        if (kSira === "hareket" || kSira === "dalga" || kSira === "az") {
+        if (kSira === "hareket" || kSira === "dalga" || kSira === "sinyal") {
           aktifTumuSiralama = kSira;
-        } else if (kSira === "gunluk" || kSira === "rs") {
+        } else {
           aktifTumuSiralama = "hareket";
         }
         const kDalga = localStorage.getItem("TUMU_DALGA_YON");
@@ -1465,12 +1519,21 @@
       tumuSiralamaButonlariniGuncelle();
     })();
 
-    function tumuSiralamaButonlariniGuncelle() {
+    function tumuSiralamaButonlariniGuncelle(aktifSinyalSayisi) {
       const bHar = document.getElementById("siraBtnHareket");
       const bDal = document.getElementById("siraBtnDalga");
-      const bAz  = document.getElementById("siraBtnAz");
+      const bSin = document.getElementById("siraBtnSinyal");
       if (bHar) bHar.className = "tumu-sira-btn" + (aktifTumuSiralama === "hareket" ? " aktif" : "");
-      if (bAz)  bAz.className  = "tumu-sira-btn" + (aktifTumuSiralama === "az" ? " aktif" : "");
+      if (bSin) {
+        if (typeof aktifSinyalSayisi === "number") {
+          bSin.setAttribute("data-aktif-sayi", String(aktifSinyalSayisi));
+        }
+        const kayitliSayi = parseInt(bSin.getAttribute("data-aktif-sayi") || "0", 10) || 0;
+        bSin.textContent = kayitliSayi > 0 ? `Sinyal (${kayitliSayi})` : "Sinyal";
+        bSin.className = "tumu-sira-btn"
+          + (aktifTumuSiralama === "sinyal" ? " aktif" : "")
+          + (kayitliSayi > 0 ? " canli-sinyal-var" : "");
+      }
       if (bDal) {
         const isLong = (aktifDalgaYon === "LONG");
         bDal.textContent = isLong ? "🟢 Long ⇄" : "🔴 Short ⇄";
@@ -1484,13 +1547,24 @@
 
     function tumuSiralamaDegistir(mod, ev) {
       if (ev) ev.stopPropagation();
-      if (mod !== "hareket" && mod !== "az") return;
+      if (mod !== "hareket" && mod !== "sinyal") return;
       aktifTumuSiralama = mod;
       try { localStorage.setItem("TUMU_SIRALAMA_MOD", mod); } catch (_) {}
       tumuSiralamaButonlariniGuncelle();
       if (sonAnaVeriPaketi) {
         tumuListesiniCiz(sonAnaVeriPaketi, null);
       }
+    }
+
+    function tumuSinyalSekmesiniAc(ev) {
+      if (ev) ev.stopPropagation();
+      aktifTumuSiralama = "sinyal";
+      try { localStorage.setItem("TUMU_SIRALAMA_MOD", "sinyal"); } catch (_) {}
+      tumuSiralamaButonlariniGuncelle();
+      if (sonAnaVeriPaketi) {
+        tumuListesiniCiz(sonAnaVeriPaketi, null);
+      }
+      tumuCekmeceAc(ev);
     }
 
     function tumuDalgaButonTiklandi(ev) {
@@ -1517,8 +1591,12 @@
       const ust = String(h.ustYapi || h.tf2Ozet || "");
       const ana = String(h.anaYon || "");
 
-      const icLong  = /Long/i.test(ic)  || ic.includes("↗");
-      const icShort = /Short/i.test(ic) || ic.includes("↘");
+      const birlesikSinyal = `${h.pusu || ""} ${h.alarmMetin || ""}`;
+      const aktifAlMi  = /^🟢\s*AL\b/i.test(String(h.pusu || "").trim())  || /🟢\s*AL\s*\[KAPI/i.test(birlesikSinyal);
+      const aktifSatMi = /^🔴\s*SAT\b/i.test(String(h.pusu || "").trim()) || /🔴\s*SAT\s*\[KAPI/i.test(birlesikSinyal);
+
+      const icLong  = /Long/i.test(ic)  || ic.includes("↗") || aktifAlMi;
+      const icShort = /Short/i.test(ic) || ic.includes("↘") || aktifSatMi;
       if (hedefYon === "LONG" && !icLong) return null;
       if (hedefYon === "SHORT" && !icShort) return null;
 
@@ -1565,7 +1643,8 @@
       const gucSayi = mGuc ? Math.min(100, parseInt(mGuc[1], 10)) : 0;
       const gucPuan = gucSayi * 0.10;
 
-      return vadePuan + kalitePuan + rrPuan + tepkiPuan + hareketPuan + gucPuan;
+      const sinyalBonus = (hedefYon === "LONG" && aktifAlMi) || (hedefYon === "SHORT" && aktifSatMi) ? 25 : 0;
+      return vadePuan + kalitePuan + rrPuan + tepkiPuan + hareketPuan + gucPuan + sinyalBonus;
     }
 
     // =========================================================================
@@ -1893,31 +1972,26 @@
         .filter(x => !aktifKodSet.has(x.kod) && Boolean(x.gunlukKayit))
         .sort((a, b) => Number(b.gunlukKayit.zamanMs || 0) - Number(a.gunlukKayit.zamanMs || 0));
 
-      const bugunKodSet = new Set(bugunGecmisGrubu.map(x => x.kod));
-
-      let digerHisseler = islenmis
-        .filter(x => !aktifKodSet.has(x.kod) && !bugunKodSet.has(x.kod));
-
+      // Hareket % ve Long/Short modlarında sinyaller ayrılmaz; TÜM hisseler tek listede kendi kuralına göre sıralanır
+      let siraliTamListe = islenmis.slice();
       if (aktifTumuSiralama === "hareket") {
         const mutlakPct = (v) => (v <= -900 ? -1 : Math.abs(v));
-        digerHisseler.sort((a, b) => (mutlakPct(b.gunlukPct) - mutlakPct(a.gunlukPct)) || a.kod.localeCompare(b.kod, "tr"));
+        siraliTamListe.sort((a, b) => (mutlakPct(b.gunlukPct) - mutlakPct(a.gunlukPct)) || a.kod.localeCompare(b.kod, "tr"));
       } else if (aktifTumuSiralama === "dalga") {
-        digerHisseler = digerHisseler
+        siraliTamListe = siraliTamListe
           .map(x => {
             const fSkor = icDalgaFirsatPuaniHesapla(x.veri, x.gunlukPct, aktifDalgaYon);
             return fSkor === null ? null : Object.assign({}, x, { firsatSkor: fSkor });
           })
           .filter(Boolean)
           .sort((a, b) => (b.firsatSkor - a.firsatSkor) || a.kod.localeCompare(b.kod, "tr"));
-      } else {
-        digerHisseler.sort((a, b) => a.kod.localeCompare(b.kod, "tr"));
       }
 
       return {
         toplam: islenmis.length,
         alarmPusuGrubu: alarmPusuGrubu,
         bugunGecmisGrubu: bugunGecmisGrubu,
-        alfabetikGrup: digerHisseler,
+        tamListe: siraliTamListe,
         doGetGuncelMi: doGetGuncelMi
       };
     }
@@ -2067,8 +2141,8 @@
         const zamanSpan = document.createElement("span");
         zamanSpan.className = "bolum-zaman-etiket";
         zamanSpan.setAttribute("data-zaman", String(hamZaman));
-        zamanSpan.setAttribute("data-onek", "- ");
-        zamanSpan.textContent = sure ? `- ${sure}` : "";
+        zamanSpan.setAttribute("data-onek", "");
+        zamanSpan.textContent = sure || "";
         ayirici.appendChild(zamanSpan);
       }
 
@@ -2120,14 +2194,10 @@
           `;
           anaCerceve.appendChild(anaBaslik);
 
-          gostergeler.forEach((g, idx) => {
-            if (idx > 0) {
-              const ayirici = document.createElement("div");
-              ayirici.className = "ana-piyasa-ayirici";
-              ayirici.setAttribute("aria-hidden", "true");
-              ayirici.innerHTML = `<span class="ana-piyasa-elmas">◆</span>`;
-              anaCerceve.appendChild(ayirici);
-            }
+          const icListe = document.createElement("div");
+          icListe.className = "ana-piyasa-ic-liste";
+
+          gostergeler.forEach((g) => {
             const ad = kisaAdTemizle(g.etiket);
             const isOns = (ad === "ONS");
             const kartIdx = ekranKartlari.push({ kategori: "ana", ad: ad, anahtar: "ana_" + ad, veri: g }) - 1;
@@ -2165,10 +2235,33 @@
               <div class="ic-dalga-satir ${icRenk}">${htmlGuvenliYap(g.icDalga || "-")}</div>
               ${pusuGoster}
             `;
-            anaCerceve.appendChild(satir);
+            icListe.appendChild(satir);
           });
 
+          anaCerceve.appendChild(icListe);
           alan.appendChild(anaCerceve);
+        }
+
+        // 1B. BÖLÜM (ANA PİYASA'NIN HEMEN ALTINDA): AKTİF SİNYALLER ÖZET KUTUSU (YOKSA TAMAMEN GİZLİ)
+        if (tumuOzet.alarmPusuGrubu.length > 0) {
+          const sinyalKutu = document.createElement("div");
+          sinyalKutu.className = "on-sayfa-sinyal-kutu";
+          sinyalKutu.setAttribute("onclick", "tumuSinyalSekmesiniAc(event)");
+          const haplarHtml = tumuOzet.alarmPusuGrubu.map(item => {
+            const satMi = (item.sinifBilgi && item.sinifBilgi.rozetSinif === "durum-asat");
+            const hapSinif = satMi ? "sinyal-hap-sat" : "sinyal-hap-al";
+            const yonEtiket = satMi ? "🔴" : "🟢";
+            const yonMetin = satMi ? "SAT" : "AL";
+            return `<span class="on-sayfa-sinyal-hap ${hapSinif}">${yonEtiket} ${htmlGuvenliYap(item.kod)} · ${yonMetin}</span>`;
+          }).join("");
+          sinyalKutu.innerHTML = `
+            <div class="on-sayfa-sinyal-ust">
+              <span class="on-sayfa-sinyal-baslik">Aktif Sinyaller (${tumuOzet.alarmPusuGrubu.length})</span>
+              <span class="on-sayfa-sinyal-ipucu">Sinyaller ›</span>
+            </div>
+            <div class="on-sayfa-sinyal-liste">${haplarHtml}</div>
+          `;
+          alan.appendChild(sinyalKutu);
         }
 
         // 2. BÖLÜM: GERÇEK AÇIK POZİSYONLAR
@@ -3351,17 +3444,17 @@
         sagRozetler.push(`<span class="hisse-durum-etiket ${sb.rozetSinif}">${htmlGuvenliYap(sb.rozetMetin)}</span>`);
       } else if (gk) {
         const akSinif = gk.durum === "HEDEF" ? "durum-akibet-hedef" : (gk.durum === "STOP" ? "durum-akibet-stop" : "durum-akibet-suruyor");
-        const akMetin = gk.durum === "HEDEF" ? "🎯 HEDEF" : (gk.durum === "STOP" ? "🛑 STOP" : `🕒 ${gk.saat} ${gk.yon}`);
+        const akMetin = gk.durum === "HEDEF" ? "✅ HEDEF" : (gk.durum === "STOP" ? "🛑 STOP" : `🕒 ${gk.saat} ${gk.yon}`);
         sagRozetler.push(`<span class="hisse-durum-etiket ${akSinif}">${htmlGuvenliYap(akMetin)}</span>`);
       }
 
       let akibetHtml = "";
-      if (gk && !sb.ustGrupMu) {
+      if (gk && !sb.ustGrupMu && aktifTumuSiralama === "sinyal") {
         const gtr = Number(gk.getiriPct || 0);
         const gtrStr = `${gtr >= 0 ? "+" : ""}${gtr.toFixed(2)}`;
         const akKutuSinif = gk.durum === "HEDEF" ? "akibet-hedef" : (gk.durum === "STOP" ? "akibet-stop" : "akibet-suruyor");
         const durumYazi = gk.durum === "HEDEF"
-          ? `🎯 Hedef Görüldü (${gk.sonucSaat || "-"}) · %${gtrStr}`
+          ? `✅ Hedef Görüldü (${gk.sonucSaat || "-"}) · %${gtrStr}`
           : gk.durum === "STOP"
             ? `🛑 Stop Oldu (${gk.sonucSaat || "-"}) · %${gtrStr}`
             : `⏳ Sürüyor · Şimdi %${gtrStr} (En iyi: %+${Number(gk.enIyiPct || 0).toFixed(2)})`;
@@ -3428,19 +3521,23 @@
       const hisseHamZaman = (veri && (veri.hisseZaman || veri.zaman)) || "";
       const sureMetin = hisseHamZaman ? gecenSureMetni(hisseHamZaman) : "";
 
+      tumuSiralamaButonlariniGuncelle(ozet.alarmPusuGrubu.length);
+
       if (baslikEl) {
         baslikEl.textContent = ozet.toplam > 0 ? `📊 BIST 30 Tümü (${ozet.toplam})` : "📊 BIST 30 Tümü";
       }
       const siraKisaAd = aktifTumuSiralama === "hareket"
-        ? "Hareket |%|"
-        : (aktifTumuSiralama === "dalga" ? (aktifDalgaYon === "LONG" ? "İç Dalga Long" : "İç Dalga Short") : "A–Z");
+        ? "Tüm Hisseler • Hareket |%|"
+        : (aktifTumuSiralama === "dalga"
+            ? (aktifDalgaYon === "LONG" ? "İç Dalga Long • Fırsat Sıralı" : "İç Dalga Short • Fırsat Sıralı")
+            : "Aktif Sinyaller & Günlük Akıbet");
       if (altBilgiEl) {
         if (hisseHamZaman) {
           altBilgiEl.setAttribute("data-zaman", String(hisseHamZaman));
-          altBilgiEl.setAttribute("data-onek", `Sinyaller üstte • ${siraKisaAd} · `);
-          altBilgiEl.textContent = sureMetin ? `Sinyaller üstte • ${siraKisaAd} · ${sureMetin}` : `Sinyaller üstte • ${siraKisaAd}`;
+          altBilgiEl.setAttribute("data-onek", `${siraKisaAd} · `);
+          altBilgiEl.textContent = sureMetin ? `${siraKisaAd} · ${sureMetin}` : siraKisaAd;
         } else {
-          altBilgiEl.textContent = `Sinyaller üstte • ${siraKisaAd}`;
+          altBilgiEl.textContent = siraKisaAd;
         }
       }
 
@@ -3461,43 +3558,55 @@
         return;
       }
 
-      let ilkBolumYazildi = false;
-      if (ozet.alarmPusuGrubu.length > 0) {
-        bolumBasligiEkle(govdeEl, `🎯 Aktif AL / SAT Sinyalleri (${ozet.alarmPusuGrubu.length})`, "ilk", "");
-        ozet.alarmPusuGrubu.forEach(item => {
-          govdeEl.appendChild(hisseKartiOlustur(item));
-        });
-        ilkBolumYazildi = true;
-      }
-
-      if (ozet.bugunGecmisGrubu && ozet.bugunGecmisGrubu.length > 0) {
-        bolumBasligiEkle(govdeEl, `🕒 Bugün Sinyal Verenler — Akıbet (${ozet.bugunGecmisGrubu.length})`, ilkBolumYazildi ? "" : "ilk", "");
-        ozet.bugunGecmisGrubu.forEach(item => {
-          govdeEl.appendChild(hisseKartiOlustur(item));
-        });
-        ilkBolumYazildi = true;
-      }
-
-      if (ozet.alfabetikGrup.length > 0) {
-        let baslikMetni = "";
-        if (aktifTumuSiralama === "dalga") {
-          const yonEtiket = aktifDalgaYon === "LONG" ? "🟢 İç Dalga Long — Fırsat Kalitesi" : "🔴 İç Dalga Short — Fırsat Kalitesi";
-          baslikMetni = `${yonEtiket} (${ozet.alfabetikGrup.length})`;
-        } else {
-          const siraEtiket = aktifTumuSiralama === "hareket" ? "Hareket |%|" : "A–Z";
-          baslikMetni = ilkBolumYazildi
-            ? `📋 Diğer Hisseler — ${siraEtiket} (${ozet.alfabetikGrup.length})`
-            : `📋 Tüm Hisseler — ${siraEtiket} (${ozet.alfabetikGrup.length})`;
+      // SEKME 3: SİNYAL (Yalnızca Aktif AL/SAT Sinyalleri + Bugün Sinyal Verenler Akıbeti)
+      if (aktifTumuSiralama === "sinyal") {
+        let ilkYazildi = false;
+        if (ozet.alarmPusuGrubu.length > 0) {
+          bolumBasligiEkle(govdeEl, `Aktif AL / SAT Sinyalleri (${ozet.alarmPusuGrubu.length})`, "ilk", "");
+          ozet.alarmPusuGrubu.forEach(item => {
+            govdeEl.appendChild(hisseKartiOlustur(item));
+          });
+          ilkYazildi = true;
         }
-        bolumBasligiEkle(govdeEl, baslikMetni, ilkBolumYazildi ? "" : "ilk", "");
-        ozet.alfabetikGrup.forEach(item => {
-          govdeEl.appendChild(hisseKartiOlustur(item));
-        });
-      } else if (aktifTumuSiralama === "dalga") {
-        const bosDalga = document.createElement("div");
-        bosDalga.className = "nakit-serit";
-        bosDalga.textContent = `⚪ Şu an diğer hisselerde İç Dalga ${aktifDalgaYon} yönlü aday bulunmuyor.`;
-        govdeEl.appendChild(bosDalga);
+
+        if (ozet.bugunGecmisGrubu && ozet.bugunGecmisGrubu.length > 0) {
+          if (!ilkYazildi) {
+            const bilgiYok = document.createElement("div");
+            bilgiYok.className = "nakit-serit";
+            bilgiYok.textContent = "⚪ Şu an aktif giriş penceresinde sinyal bulunmuyor.";
+            govdeEl.appendChild(bilgiYok);
+          }
+          bolumBasligiEkle(govdeEl, `🕒 Bugün Sinyal Verenler — Akıbet (${ozet.bugunGecmisGrubu.length})`, ilkYazildi ? "" : "ilk", "");
+          ozet.bugunGecmisGrubu.forEach(item => {
+            govdeEl.appendChild(hisseKartiOlustur(item));
+          });
+          ilkYazildi = true;
+        }
+
+        if (!ilkYazildi) {
+          const bosSinyal = document.createElement("div");
+          bosSinyal.className = "nakit-serit";
+          bosSinyal.textContent = "⚪ Bugün henüz AL / SAT sinyali oluşmadı.";
+          govdeEl.appendChild(bosSinyal);
+        }
+      }
+      // SEKME 1 & 2: HAREKET % veya İÇ DALGA LONG/SHORT (Sinyaller ayrılmadan tüm hisseler tek listede)
+      else {
+        const liste = ozet.tamListe || [];
+        if (liste.length > 0) {
+          const baslikMetni = aktifTumuSiralama === "dalga"
+            ? `${aktifDalgaYon === "LONG" ? "🟢 İç Dalga Long — Fırsat Kalitesi" : "🔴 İç Dalga Short — Fırsat Kalitesi"} (${liste.length})`
+            : `📋 Tüm Hisseler — Hareket |%| (${liste.length})`;
+          bolumBasligiEkle(govdeEl, baslikMetni, "ilk", "");
+          liste.forEach(item => {
+            govdeEl.appendChild(hisseKartiOlustur(item));
+          });
+        } else {
+          const bosDalga = document.createElement("div");
+          bosDalga.className = "nakit-serit";
+          bosDalga.textContent = `⚪ Şu an İç Dalga ${aktifDalgaYon} yönlü hisse bulunmuyor.`;
+          govdeEl.appendChild(bosDalga);
+        }
       }
 
       if (tumuAcikMi && oncekiScroll > 0) {
@@ -3938,7 +4047,7 @@
       return {
         sl: modalFiyatMetin(nihaiSl),
         tp: modalFiyatMetin(nihaiTp),
-        ozetHtml: `🛡️ <b>SL: ${modalFiyatMetin(nihaiSl)}</b> (${htmlGuvenliYap(slAciklama)})<br/>🎯 <b>TP: ${modalFiyatMetin(nihaiTp)}</b> (${htmlGuvenliYap(tpAciklama)})`
+        ozetHtml: `🛡️ <b>SL: ${modalFiyatMetin(nihaiSl)}</b> (${htmlGuvenliYap(slAciklama)})<br/>✅ <b>TP: ${modalFiyatMetin(nihaiTp)}</b> (${htmlGuvenliYap(tpAciklama)})`
       };
     }
 
