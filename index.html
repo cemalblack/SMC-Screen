@@ -4004,89 +4004,118 @@
       return `<div class="ozet-madde"><span class="ozet-madde-vurgu analist-radar-baslik">${htmlGuvenliYap(baslikTemiz + ":")}</span><div class="analist-radar-liste">${satirlarHtml}</div></div>`;
     }
 
+    function anaEkranBolumSiraBelirle(baslikMetni) {
+      const b = String(baslikMetni || "").toUpperCase().trim();
+      if (/^[ÖO]ZET\s*STRATEJ/.test(b)) return { kat: "ozet", sira: 0 };
+      if (/\b(B[İI]ST|XU030|XU100|V[İI]OP|H[İI]SSE|SEKT[ÖO]R|POZ[İI]SYON)/.test(b)) return { kat: "bist", sira: 1 };
+      if (/\b(ONS|ALTIN|G[ÜU]M[ÜU][ŞS]|XAU)\b/.test(b)) return { kat: "ons", sira: 2 };
+      if (/(^TR\b|\bT[ÜU]RK[İI]YE\b|\bYURT\s*[İI][ÇC][İI]\b|\bTCMB\b|\bMAKRO\b)/.test(b)) return { kat: "tr", sira: 3 };
+      return { kat: "diger", sira: 4 };
+    }
+
     function ozetMetniniBicimlendir(hamMetin, ozetHamZaman) {
       if (!hamMetin) return `<div class="ozet-bilgi-mesaj">Özet metni bulunamadı.</div>`;
       const satirlar = String(hamMetin).split("\n");
-      const hamBaslikIndeksleri = [];
-      const temizSatirlar = [];
+      const bolumler = [];
+      let aktifBolum = null;
 
       for (const hamSatir of satirlar) {
         const s = hamSatir.trim();
         if (!s) continue;
-        if (/^(?:📅\s*)?Son\s*(?:Kontrol|G[üu]ncelleme)\s*:/i.test(s)) continue;
+        if (/^(\[\[MAIL_KARARI|CANLI\s+P[İI]YASA|Tetikleyen\s+Kaynak\s*:|(?:📅\s*)?Son\s*(?:Kontrol|G[üu]ncelleme)\s*:)/i.test(s)) continue;
         const yildizsiz = s.replace(/\*/g, "").trim();
         const buyukBaslikMi = (/^[A-ZÇĞİÖŞÜ0-9\s/(),.&\-]{4,70}:?$/.test(yildizsiz) && !yildizsiz.startsWith("-"));
-        const temizMetin = buyukBaslikMi ? yildizsiz : s;
-        if (buyukBaslikMi) hamBaslikIndeksleri.push(temizSatirlar.length);
-        temizSatirlar.push({ metin: temizMetin, baslikMi: buyukBaslikMi });
+
+        if (buyukBaslikMi) {
+          const temizBaslik = yildizsiz.replace(/:$/, "").trim();
+          const bBilgi = anaEkranBolumSiraBelirle(temizBaslik);
+          aktifBolum = {
+            baslik: temizBaslik,
+            kat: bBilgi.kat,
+            sira: bBilgi.sira,
+            orijinalIdx: bolumler.length,
+            satirlar: []
+          };
+          bolumler.push(aktifBolum);
+          continue;
+        }
+
+        if (!aktifBolum) {
+          aktifBolum = {
+            baslik: "",
+            kat: "diger",
+            sira: 0,
+            orijinalIdx: 0,
+            satirlar: []
+          };
+          bolumler.push(aktifBolum);
+        }
+        aktifBolum.satirlar.push(s);
       }
 
-      // Öncelikle "ÖZET STRATEJİ" satırını, yoksa ilk büyük bölüm başlığını bul
-      let hedefSureSatirIdx = -1;
-      for (const idx of hamBaslikIndeksleri) {
-        if (/ÖZET\s*STRATEJ/i.test(temizSatirlar[idx].metin)) {
-          hedefSureSatirIdx = idx;
-          break;
-        }
-      }
-      if (hedefSureSatirIdx === -1 && hamBaslikIndeksleri.length > 0) {
-        hedefSureSatirIdx = hamBaslikIndeksleri[0];
-      }
+      // Ana kullanıcı ekranı sıralaması: 1) BİST 30 VE HİSSELER ➔ 2) ONS ALTIN VE GÜMÜŞ ➔ 3) TÜRKİYE EKONOMİSİ VE MAKRO
+      const siraliBolumler = bolumler
+        .filter(b => b.satirlar.length > 0 || b.baslik)
+        .sort((a, b) => (a.sira - b.sira) || (a.orijinalIdx - b.orijinalIdx));
 
       const sureMetin = ozetHamZaman ? gecenSureMetni(ozetHamZaman) : "";
       let html = "";
+      let sureRozetiYazildi = false;
 
-      // Eğer metinde hiç büyük başlık yoksa en üste ÖZET STRATEJİ şeridi koy
-      if (hedefSureSatirIdx === -1 && ozetHamZaman) {
-        html += `
-          <div class="ozet-bolum-baslik ozet-bolum-baslik-esnek">
-            <span>ÖZET STRATEJİ</span>
-            <span class="ozet-strateji-sure" data-zaman="${htmlGuvenliYap(ozetHamZaman)}" data-onek="">${sureMetin}</span>
-          </div>
-        `;
-      }
-
-      for (let i = 0; i < temizSatirlar.length; i++) {
-        const s = temizSatirlar[i].metin;
-        if (temizSatirlar[i].baslikMi) {
-          const baslikTemiz = htmlGuvenliYap(s.replace(/:$/, ""));
-          if (i === hedefSureSatirIdx && ozetHamZaman) {
+      for (let bIdx = 0; bIdx < siraliBolumler.length; bIdx++) {
+        const bolum = siraliBolumler[bIdx];
+        if (bolum.baslik) {
+          const baslikGuvenli = htmlGuvenliYap(bolum.baslik);
+          if (!sureRozetiYazildi && ozetHamZaman) {
             html += `
               <div class="ozet-bolum-baslik ozet-bolum-baslik-esnek">
-                <span>${baslikTemiz}</span>
+                <span>${baslikGuvenli}</span>
                 <span class="ozet-strateji-sure" data-zaman="${htmlGuvenliYap(ozetHamZaman)}" data-onek="">${sureMetin}</span>
               </div>
             `;
+            sureRozetiYazildi = true;
           } else {
-            html += `<div class="ozet-bolum-baslik">${baslikTemiz}</div>`;
+            html += `<div class="ozet-bolum-baslik">${baslikGuvenli}</div>`;
           }
-          continue;
+        } else if (!sureRozetiYazildi && ozetHamZaman) {
+          html += `
+            <div class="ozet-bolum-baslik ozet-bolum-baslik-esnek">
+              <span>HABER ÖZETİ</span>
+              <span class="ozet-strateji-sure" data-zaman="${htmlGuvenliYap(ozetHamZaman)}" data-onek="">${sureMetin}</span>
+            </div>
+          `;
+          sureRozetiYazildi = true;
         }
 
-        if (/^[\-•*]\s+/.test(s)) {
-          const govde = s.replace(/^[\-•*]\s+/, "");
-          const koseliKapanis = (govde.startsWith("[") && govde.indexOf("]") > 0 && govde.indexOf("]") < 45)
-            ? govde.indexOf("]")
-            : 0;
-          const ikiNoktaIdx = govde.indexOf(":", koseliKapanis);
-          if (ikiNoktaIdx > 2 && ikiNoktaIdx <= 105) {
-            const hamBaslik = govde.substring(0, ikiNoktaIdx);
-            const hamKalan = govde.substring(ikiNoktaIdx + 1).trim();
-            const radarKart = analistRadariKartHtmlUret(hamBaslik, hamKalan);
-            if (radarKart) {
-              html += radarKart;
-            } else {
-              const basVurgu = htmlGuvenliYap(hamBaslik + ":");
-              const kalanMetin = htmlGuvenliYap(hamKalan);
-              html += `<div class="ozet-madde"><span class="ozet-madde-vurgu">${basVurgu}</span> ${kalanMetin}</div>`;
+        for (let i = 0; i < bolum.satirlar.length; i++) {
+          const s = bolum.satirlar[i];
+          if (/^[\-•*]\s+/.test(s)) {
+            let govde = s.replace(/^[\-•*]\s+/, "");
+            if (bolum.kat === "bist" || bolum.kat === "ons") {
+              govde = govde.replace(/^\[\s*YEN[İI]\s+(?!HABER\b)/i, "[YENİ HABER ");
             }
-          } else {
-            html += `<div class="ozet-madde">• ${htmlGuvenliYap(govde)}</div>`;
+            const koseliKapanis = (govde.startsWith("[") && govde.indexOf("]") > 0 && govde.indexOf("]") < 55)
+              ? govde.indexOf("]")
+              : 0;
+            const ikiNoktaIdx = govde.indexOf(":", koseliKapanis);
+            if (ikiNoktaIdx > 2 && ikiNoktaIdx <= 125) {
+              const hamBaslik = govde.substring(0, ikiNoktaIdx);
+              const hamKalan = govde.substring(ikiNoktaIdx + 1).trim();
+              const radarKart = analistRadariKartHtmlUret(hamBaslik, hamKalan);
+              if (radarKart) {
+                html += radarKart;
+              } else {
+                const basVurgu = htmlGuvenliYap(hamBaslik + ":");
+                const kalanMetin = htmlGuvenliYap(hamKalan);
+                html += `<div class="ozet-madde"><span class="ozet-madde-vurgu">${basVurgu}</span> ${kalanMetin}</div>`;
+              }
+            } else {
+              html += `<div class="ozet-madde">• ${htmlGuvenliYap(govde)}</div>`;
+            }
+            continue;
           }
-          continue;
+          html += `<div class="ozet-paragraf">${htmlGuvenliYap(s)}</div>`;
         }
-
-        html += `<div class="ozet-paragraf">${htmlGuvenliYap(s)}</div>`;
       }
       return html;
     }
