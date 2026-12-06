@@ -3957,6 +3957,7 @@
       for (const hamSatir of satirlar) {
         const s = hamSatir.trim();
         if (!s) continue;
+        if (/^(?:📅\s*)?Son\s*(?:Kontrol|G[üu]ncelleme)\s*:/i.test(s)) continue;
         const yildizsiz = s.replace(/\*/g, "").trim();
         const buyukBaslikMi = (/^[A-ZÇĞİÖŞÜ0-9\s/(),.&\-]{4,70}:?$/.test(yildizsiz) && !yildizsiz.startsWith("-"));
         const temizMetin = buyukBaslikMi ? yildizsiz : s;
@@ -4008,8 +4009,11 @@
 
         if (/^[\-•*]\s+/.test(s)) {
           const govde = s.replace(/^[\-•*]\s+/, "");
-          const ikiNoktaIdx = govde.indexOf(":");
-          if (ikiNoktaIdx > 2 && ikiNoktaIdx <= 95) {
+          const koseliKapanis = (govde.startsWith("[") && govde.indexOf("]") > 0 && govde.indexOf("]") < 45)
+            ? govde.indexOf("]")
+            : 0;
+          const ikiNoktaIdx = govde.indexOf(":", koseliKapanis);
+          if (ikiNoktaIdx > 2 && ikiNoktaIdx <= 105) {
             const basVurgu = htmlGuvenliYap(govde.substring(0, ikiNoktaIdx + 1));
             const kalanMetin = htmlGuvenliYap(govde.substring(ikiNoktaIdx + 1).trim());
             html += `<div class="ozet-madde"><span class="ozet-madde-vurgu">${basVurgu}</span> ${kalanMetin}</div>`;
