@@ -809,6 +809,27 @@
       color: #0369a1;
       font-weight: 800;
     }
+    .analist-radar-baslik {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .analist-radar-liste {
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+    }
+    .analist-radar-satir {
+      padding-left: 10px;
+      text-indent: -10px;
+      line-height: 1.42;
+    }
+    .analist-isim {
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .analist-yon-long  { font-weight: 800; color: #15803d; }
+    .analist-yon-short { font-weight: 800; color: #dc2626; }
+    .analist-yon-notr  { font-weight: 800; color: #475569; }
     .ozet-paragraf {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -3948,6 +3969,41 @@
     // =========================================================================
     // HABER ÖZETİ / ÖZET STRATEJİ ÇEKMECESİ (BİST 30 & ONS SEKMELERİ KALDIRILDI)
     // =========================================================================
+    function analistSatiriBicimlendir(parca) {
+      const mOk = String(parca || "").match(/^([^➔→]+?)\s*(➔|→)\s*(.+)$/);
+      if (!mOk) {
+        return `• ${htmlGuvenliYap(parca)}`;
+      }
+      const isim = htmlGuvenliYap(mOk[1].trim());
+      const ok = htmlGuvenliYap(mOk[2]);
+      const sagTaraf = mOk[3].trim();
+      const mDurum = sagTaraf.match(/^(LONG(?:\s*\/\s*TEMK[İI]NL[İI])?|SHORT(?:\s*\/\s*TEMK[İI]NL[İI])?|TEMK[İI]NL[İI]\s*\/\s*SE[ÇC][İI]C[İI]\s*SHORT|BEKLE-AL|N[ÖO]TR-BEKLE|N[ÖO]TR|BEL[İI]RS[İI]Z|G[ÖO]R[ÜU][ŞS]\s*YOK)(.*)$/i);
+      if (mDurum) {
+        const kodHam = mDurum[1].trim();
+        const kalan = mDurum[2] || "";
+        const ustKod = kodHam.toUpperCase();
+        const yonSinif = (ustKod.includes("LONG") || ustKod.includes("BEKLE-AL"))
+          ? "analist-yon-long"
+          : (ustKod.includes("SHORT") ? "analist-yon-short" : "analist-yon-notr");
+        return `• <span class="analist-isim">${isim}</span> ${ok} <span class="${yonSinif}">${htmlGuvenliYap(kodHam)}</span>${htmlGuvenliYap(kalan)}`;
+      }
+      return `• <span class="analist-isim">${isim}</span> ${ok} ${htmlGuvenliYap(sagTaraf)}`;
+    }
+
+    function analistRadariKartHtmlUret(baslikHam, icerikHam) {
+      const baslikTemiz = String(baslikHam || "").replace(/:$/, "").trim();
+      const hamMetin = String(icerikHam || "").trim();
+      if (!/Analist\s*Radar/i.test(baslikTemiz) || !hamMetin.includes("|")) {
+        return null;
+      }
+      const parcalar = hamMetin.split(/\s*\|\s*/).map(x => x.trim()).filter(Boolean);
+      if (parcalar.length < 2) return null;
+      const satirlarHtml = parcalar
+        .map(p => `<div class="analist-radar-satir">${analistSatiriBicimlendir(p)}</div>`)
+        .join("");
+      return `<div class="ozet-madde"><span class="ozet-madde-vurgu analist-radar-baslik">${htmlGuvenliYap(baslikTemiz + ":")}</span><div class="analist-radar-liste">${satirlarHtml}</div></div>`;
+    }
+
     function ozetMetniniBicimlendir(hamMetin, ozetHamZaman) {
       if (!hamMetin) return `<div class="ozet-bilgi-mesaj">Özet metni bulunamadı.</div>`;
       const satirlar = String(hamMetin).split("\n");
@@ -4014,9 +4070,16 @@
             : 0;
           const ikiNoktaIdx = govde.indexOf(":", koseliKapanis);
           if (ikiNoktaIdx > 2 && ikiNoktaIdx <= 105) {
-            const basVurgu = htmlGuvenliYap(govde.substring(0, ikiNoktaIdx + 1));
-            const kalanMetin = htmlGuvenliYap(govde.substring(ikiNoktaIdx + 1).trim());
-            html += `<div class="ozet-madde"><span class="ozet-madde-vurgu">${basVurgu}</span> ${kalanMetin}</div>`;
+            const hamBaslik = govde.substring(0, ikiNoktaIdx);
+            const hamKalan = govde.substring(ikiNoktaIdx + 1).trim();
+            const radarKart = analistRadariKartHtmlUret(hamBaslik, hamKalan);
+            if (radarKart) {
+              html += radarKart;
+            } else {
+              const basVurgu = htmlGuvenliYap(hamBaslik + ":");
+              const kalanMetin = htmlGuvenliYap(hamKalan);
+              html += `<div class="ozet-madde"><span class="ozet-madde-vurgu">${basVurgu}</span> ${kalanMetin}</div>`;
+            }
           } else {
             html += `<div class="ozet-madde">• ${htmlGuvenliYap(govde)}</div>`;
           }
