@@ -2564,7 +2564,7 @@
                 ${kartZamanHtml}
               </div>
               ${degisimHtml}
-              ${!isOns ? viopMakasBilgiHtmlUret(g, true) : ""}
+              ${viopMakasBilgiHtmlUret(g, true)}
               <div class="ic-dalga-satir ${icRenk}">${htmlGuvenliYap(g.icDalga || "-")}</div>
               ${pusuGoster}
             `;
@@ -3846,14 +3846,16 @@
 
     function viopHisseKartiOlustur(vDet, spotHaritaObj) {
       const ad = vDet.kod;
-      const spotH = spotHaritaObj[ad] || null;
+      const onsMu = (ad === "XAUUSD");
+      const spotAnahtar = onsMu ? "ONS" : (ad === "XU030" ? "BİST 30" : ad);
+      const spotH = spotHaritaObj[spotAnahtar] || spotHaritaObj[ad] || null;
       let pozBtnHtml = "";
       let zikzakBtnHtml = "";
       if (spotH) {
         const haritaKat = spotH.pozDurum === "acik" ? "acik" : (spotH.pozDurum === "re" ? "re" : "ana");
         const kartIdx = ekranKartlari.push({
           kategori: haritaKat,
-          ad: ad,
+          ad: spotAnahtar,
           anahtar: "viop_" + ad,
           veri: spotH
         }) - 1;
@@ -3879,26 +3881,27 @@
       let rozetYazi = "Spot Bekleniyor";
       if (vDet.zimniFaizYillik !== null && vDet.zimniFaizYillik !== undefined) {
         const yFaiz = Number(vDet.zimniFaizYillik).toFixed(1).replace(".", ",");
+        const dOnEk = onsMu ? "$ " : "";
         if (!vDet.spotAcikMi) {
           rozetSinif = "viop-rozet-kapali";
-          rozetYazi = `Yıllık %${yFaiz} (Spot Kap.)`;
+          rozetYazi = `${dOnEk}Yıllık %${yFaiz} (Spot Kap.)`;
         } else if (vDet.makasDurum === "PAHALI") {
           rozetSinif = "viop-rozet-pahali";
-          rozetYazi = `🟠 Yıllık %${yFaiz} · Pahalı`;
+          rozetYazi = `🟠 ${dOnEk}Yıllık %${yFaiz} · Pahalı`;
         } else if (vDet.makasDurum === "ISKONTOLU") {
           rozetSinif = "viop-rozet-iskontolu";
-          rozetYazi = `🔵 Yıllık %${yFaiz} · İskontolu`;
+          rozetYazi = `🔵 ${dOnEk}Yıllık %${yFaiz} · İskontolu`;
         } else if (vDet.makasDurum === "VADE_SONU") {
           rozetSinif = "viop-rozet-kapali";
           rozetYazi = `⏳ Vade Sonu`;
         } else {
           rozetSinif = "viop-rozet-normal";
-          rozetYazi = `Yıllık %${yFaiz}`;
+          rozetYazi = `${dOnEk}Yıllık %${yFaiz}`;
         }
       }
 
       const spotStr = vDet.spotFiyat !== null && vDet.spotFiyat !== undefined
-        ? String(vDet.spotFiyat).replace(".", ",")
+        ? (onsMu ? ("$" + String(vDet.spotFiyat).replace(".", ",")) : String(vDet.spotFiyat).replace(".", ","))
         : "-";
       const makasStr = vDet.makasPct !== null && vDet.makasPct !== undefined
         ? `%${vDet.makasPct > 0 ? "+" : ""}${Number(vDet.makasPct).toFixed(2).replace(".", ",")}`
@@ -3912,7 +3915,7 @@
       kart.innerHTML = `
         <div class="ust-satir">
           <div class="sembol-grup">
-            <span class="sembol-baslik">${htmlGuvenliYap(ad === "XU030" ? "BİST 30 V." : (ad + " V."))}</span>
+            <span class="sembol-baslik">${htmlGuvenliYap(onsMu ? "ONS V." : (ad === "XU030" ? "BİST 30 V." : (ad + " V.")))}</span>
             <span class="hisse-fiyat-metin">${htmlGuvenliYap(vDet.fiyatMetin || "-")}</span>
           </div>
           <div class="hisse-etiket-sag">
@@ -3986,12 +3989,13 @@
       if (aktifTumuSiralama === "viop") {
         const vp = (veri && veri.viopPaket) || (sonAnaVeriPaketi && sonAnaVeriPaketi.viopPaket) || null;
         const vListeHam = (vp && Array.isArray(vp.liste)) ? vp.liste.slice() : [];
+        const vOns    = (vp && vp.ons) ? vp.ons : null;
         const vEndeks = (vp && vp.endeks) ? vp.endeks : null;
 
-        if (!vp || (!vEndeks && vListeHam.length === 0)) {
+        if (!vp || (!vOns && !vEndeks && vListeHam.length === 0)) {
           const bilgiBos = document.createElement("div");
           bilgiBos.className = "ozet-bilgi-mesaj";
-          bilgiBos.innerHTML = "⚡ Henüz canlı VİOP verisi gelmedi.<br/><br/>2. TradingView grafiğinde <b>SMC_VIOP_Servisi_v1.0</b> alarmını kurduğunuzda sabah 09:30 öncü fiyatlar ve yıllık zımni faiz makası burada listelenir.";
+          bilgiBos.innerHTML = "⚡ Henüz canlı VİOP verisi gelmedi.<br/><br/>2. TradingView grafiğinde <b>SMC_VIOP_Servisi_v1.2</b> alarmını kurduğunuzda sabah 09:30 öncü fiyatlar, ONS V. ve yıllık zımni faiz makası burada listelenir.";
           govdeEl.appendChild(bilgiBos);
           return;
         }
@@ -4005,21 +4009,28 @@
         govdeEl.appendChild(filtreBar);
 
         const spotSozluk = {};
+        (veri && Array.isArray(veri.anaGostergeler) ? veri.anaGostergeler : []).forEach(ag => {
+          const ak = kisaAdTemizle(ag.etiket || "");
+          if (ak) spotSozluk[ak] = ag;
+        });
         (veri && Array.isArray(veri.tumHisseler) ? veri.tumHisseler : []).forEach(sh => {
           const sk = kisaAdTemizle(sh.kod || sh.etiket || "");
           if (sk) spotSozluk[sk] = sh;
         });
 
         const seansEtiket = vp.seansDurum === "SABAH_ONCU"
-          ? "🌅 Sabah Öncü Seans (09:30-10:00 · Spot Kapalı)"
+          ? "🌅 Sabah Öncü Seans (09:30-10:00 · Spot BIST Kapalı)"
           : (vp.seansDurum === "AKSAM_ENDEKS"
-              ? "🌙 Akşam Seansı (19:00-23:00 · Sadece Endeks Açık)"
+              ? "🌙 Akşam Seansı (19:00-23:00 · Endeks & ONS Vadeli Açık)"
               : (vp.seansDurum === "GUNDUZ"
-                  ? `☀️ Canlı Makas & Zımni Faiz (Ref: %${vp.referansFaiz || 38})`
+                  ? `☀️ Canlı Makas & Zımni Faiz (TL Ref: %${vp.referansFaiz || 38} · $ Ref: %${vp.onsReferansFaiz || 4.5})`
                   : "💤 Seans Kapalı · Son Kapanış Verileri"));
 
         bolumBasligiEkle(govdeEl, seansEtiket, "ilk", vp.sonGuncelleme || "");
 
+        if (vOns && !vOns.bayatMi) {
+          govdeEl.appendChild(viopHisseKartiOlustur(vOns, spotSozluk));
+        }
         if (vEndeks && !vEndeks.bayatMi) {
           govdeEl.appendChild(viopHisseKartiOlustur(vEndeks, spotSozluk));
         }
