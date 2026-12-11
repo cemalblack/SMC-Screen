@@ -526,8 +526,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
       padding: 0 2px;
+    }
+    .harita-periyot-fark {
+      white-space: nowrap;
+      font-weight: 900;
     }
     .harita-mini-baslik {
       font-size: 11.2px;
@@ -1534,8 +1539,8 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzNIu6xYJZgXnuMIC8S1_21C80kYLC_onHkiHerMabQ5wbamADo-96EY6UbDIoNGMHzyQ/exec";
     const YENILEME_SANIYE = 120;
-    const ZIKZAK_PENCERE_MUM = 90;
-    const ZIKZAK_MAKS_NOKTA = 12;
+    const ZIKZAK_PENCERE_MUM = 260;
+    const ZIKZAK_MAKS_NOKTA = 14;
 
     const YAZI_KADEMELERI = [
       { sinif: "boyut-normal",    etiket: "Aa" },
@@ -2312,6 +2317,8 @@
               nobetci: p.nobetci,
               zikzak15: p.zikzak15,
               zikzakBaslangicSn: p.zikzakBaslangicSn,
+              zikzakBugunSn: p.zikzakBugunSn,
+              zikzakIslemGunu: p.zikzakIslemGunu,
               zikzak3Ay: p.zikzak3Ay,
               ucAyZirve: p.ucAyZirve,
               ucAyDip: p.ucAyDip,
@@ -3033,7 +3040,7 @@
 
         if (cozulen.length >= 2) {
           if (cozulen.length > ZIKZAK_MAKS_NOKTA) {
-            cozulen = cozulen.slice(-ZIKZAK_MAKS_NOKTA);
+            cozulen = [cozulen[0]].concat(cozulen.slice(-(ZIKZAK_MAKS_NOKTA - 1)));
           }
           if (guncelFiyat > 0) {
             cozulen[cozulen.length - 1].p = guncelFiyat;
@@ -3044,7 +3051,17 @@
             if (ms) basSn = Math.floor(ms / 1000);
           }
           const bitSn = cozulen[cozulen.length - 1].t || Math.floor(Date.now() / 1000);
-          return { noktalar: cozulen, baslangicSn: basSn, bitisSn: bitSn, gercekMi: true };
+          const bugunHam = Number(kayit.zikzakBugunSn || 0);
+          const bugunSn = bugunHam > 1e11 ? Math.floor(bugunHam / 1000) : bugunHam;
+          const islemGunu = Number(kayit.zikzakIslemGunu || 0);
+          return {
+            noktalar: cozulen,
+            baslangicSn: basSn,
+            bitisSn: bitSn,
+            bugunSn: bugunSn > 0 ? bugunSn : 0,
+            islemGunu: islemGunu > 0 ? islemGunu : 0,
+            gercekMi: true
+          };
         }
       }
 
@@ -3080,7 +3097,10 @@
       return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
     }
 
-    function zikzakBaslangicEtiketiUret(baslangicSn, bitisSn, gercekMi) {
+    function zikzakBaslangicEtiketiUret(baslangicSn, bitisSn, gercekMi, islemGunu) {
+      if (gercekMi && islemGunu && islemGunu > 0) {
+        return `${islemGunu}G önce`;
+      }
       if (!gercekMi || !baslangicSn || baslangicSn <= 0) {
         return "Dün Kapanış";
       }
@@ -3100,7 +3120,7 @@
       if (gunFarki <= 0 || farkSaat < 18) {
         return `${Math.max(1, Math.round(farkSaat))} saat önce`;
       }
-      return `${Math.max(1, gunFarki)} gün önce`;
+      return `${Math.max(1, gunFarki)}G önce`;
     }
 
     function dikeyEtiketCakismaCoz(ogeler, minAralikPx, ustSinirPx, altSinirPx) {
@@ -3173,7 +3193,7 @@
           hazirMi: false,
           konumMetin: "",
           baslikMetin: "3 Aylık Konum",
-          html: `<div class="harita-mini-bilgi">3 aylık panoramik konum için Apps Script'te SMC Motor v4.3 kodunu 'Yeni sürüm' olarak dağıtın.</div>`
+          html: `<div class="harita-mini-bilgi">3 aylık panoramik konum için Apps Script'te SMC Motor v4.6 kodunu 'Yeni sürüm' olarak dağıtın.</div>`
         };
       }
 
@@ -3424,11 +3444,22 @@
       parcalar.push(`<rect x="${bayrakSolX}" y="${(canliY - canliKutuBoy / 2).toFixed(1)}" width="${canliGen}" height="${canliKutuBoy.toFixed(1)}" rx="4.5" fill="#0284c7" />`);
       parcalar.push(`<text x="${(bayrakSolX + canliGen / 2).toFixed(1)}" y="${(canliY + 3.2 * yaziKat).toFixed(1)}" text-anchor="middle" font-size="${canliFont}" font-weight="800" fill="#ffffff">${htmlGuvenliYap(canliMetin)}</text>`);
 
+      const ucAyBasFiyat = noktalar[0].p;
+      let baslikHtml = "3 Aylık Konum";
+      if (ucAyBasFiyat > 0 && guncelFiyat > 0) {
+        const ucAyFarkPct = ((guncelFiyat - ucAyBasFiyat) / ucAyBasFiyat) * 100;
+        const ucAyIsaret = ucAyFarkPct > 0 ? "+" : "";
+        const ucAyRenk = ucAyFarkPct > 0.04 ? "renk-yesil" : (ucAyFarkPct < -0.04 ? "renk-kirmizi" : "renk-gri");
+        const ucAyFarkMetin = `%${ucAyIsaret}${ucAyFarkPct.toFixed(1).replace(".", ",")}`;
+        baslikHtml = `3 Aylık: <span class="harita-periyot-fark ${ucAyRenk}">${htmlGuvenliYap(ucAyFarkMetin)}</span>`;
+      }
+
       const svgMini = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3 Aylık Panoramik Konum Haritası">${parcalar.join("")}</svg>`;
       return {
         hazirMi: true,
-        baslikMetin: "3 Aylık Konum (60dk)",
-        konumMetin: `3A Bantta %${konumYuzde} · ${bolgeAd}`,
+        baslikMetin: "3 Aylık",
+        baslikHtml: baslikHtml,
+        konumMetin: `3Ay Bantta %${konumYuzde} · ${bolgeAd}`,
         html: svgMini
       };
     }
@@ -3651,50 +3682,150 @@
         });
       });
 
-      // 4) Zikzak Fiyat Yapısı (Yatayda Sağlı Sollu Genişletilmiş)
+      // 4) Teleskopik Zikzak Fiyat Yapısı: Sol %65 = Geçmiş 7 İşlem Günü | Sağ %35 = Bugün (Dikey Ayraçlı)
       const zzSolX = 68;
       const zzSagX = bayraklar.length > 1 ? (bayrakSolX - 20) : (bayrakSolX - 10);
       const nZz = zzNoktalar.length;
+      let yediGunFarkHtml = "";
 
       if (nZz >= 2) {
-        const zzKoord = zzNoktalar.map((pt, idx) => ({
-          x: zzSolX + (idx / (nZz - 1)) * (zzSagX - zzSolX),
-          y: yHesapla(pt.p),
-          p: pt.p
-        }));
+        const basFiyat7G = zzNoktalar[0].p;
+        if (zzVeri.gercekMi && basFiyat7G > 0 && guncelFiyat > 0) {
+          const fark7GPct = ((guncelFiyat - basFiyat7G) / basFiyat7G) * 100;
+          const isaret7G = fark7GPct > 0 ? "+" : "";
+          const renk7G = fark7GPct > 0.04 ? "renk-yesil" : (fark7GPct < -0.04 ? "renk-kirmizi" : "renk-gri");
+          const gunSayiEtiket = (zzVeri.islemGunu && zzVeri.islemGunu > 0 && zzVeri.islemGunu < 7)
+            ? `${zzVeri.islemGunu}Gün`
+            : "7Gün";
+          const fark7GMetin = `${gunSayiEtiket}: %${isaret7G}${fark7GPct.toFixed(1).replace(".", ",")}`;
+          yediGunFarkHtml = ` · <span class="harita-periyot-fark ${renk7G}">${htmlGuvenliYap(fark7GMetin)}</span>`;
+        }
+
+        // Bugün seans açılış menteşe düğümünü bul (BIST 10:00 / Ons 09:30 TSİ)
+        let menteseIdx = -1;
+        if (zzVeri.bugunSn && zzVeri.bugunSn > 0 && nZz >= 3) {
+          let enYakinFark = Infinity;
+          for (let i = 1; i < nZz - 1; i++) {
+            const ptSn = Number(zzNoktalar[i].t || 0);
+            if (ptSn > 0) {
+              const tFark = Math.abs(ptSn - zzVeri.bugunSn);
+              if (tFark <= 900 && tFark < enYakinFark) {
+                enYakinFark = tFark;
+                menteseIdx = i;
+              }
+            }
+          }
+          if (menteseIdx === -1) {
+            for (let i = 1; i < nZz - 1; i++) {
+              if (Number(zzNoktalar[i].t || 0) >= zzVeri.bugunSn) {
+                menteseIdx = i;
+                break;
+              }
+            }
+          }
+        }
+
+        let zzKoord = [];
+        if (menteseIdx > 0 && menteseIdx < nZz - 1) {
+          const menteseX = zzSolX + 0.65 * (zzSagX - zzSolX);
+          const tSolBas = Number(zzNoktalar[0].t || 0);
+          const tSolBit = Number(zzNoktalar[menteseIdx].t || 0);
+          const solSure = tSolBit - tSolBas;
+
+          const tSagBas = tSolBit;
+          const tSagBit = Number(zzNoktalar[nZz - 1].t || 0);
+          const sagSure = tSagBit - tSagBas;
+          const sagAdet = (nZz - 1) - menteseIdx;
+
+          zzKoord = zzNoktalar.map((pt, idx) => {
+            let xVal;
+            if (idx === 0) {
+              xVal = zzSolX;
+            } else if (idx === menteseIdx) {
+              xVal = menteseX;
+            } else if (idx === nZz - 1) {
+              xVal = zzSagX;
+            } else if (idx < menteseIdx) {
+              const idxOran = idx / menteseIdx;
+              const zamanOran = (solSure > 0 && pt.t >= tSolBas)
+                ? Math.max(0, Math.min(1, (pt.t - tSolBas) / solSure))
+                : idxOran;
+              const karmaSol = 0.80 * zamanOran + 0.20 * idxOran;
+              xVal = zzSolX + karmaSol * (menteseX - zzSolX);
+            } else {
+              const idxOran = (idx - menteseIdx) / sagAdet;
+              const zamanOran = (sagSure > 0 && pt.t >= tSagBas)
+                ? Math.max(0, Math.min(1, (pt.t - tSagBas) / sagSure))
+                : idxOran;
+              const karmaSag = 0.72 * zamanOran + 0.28 * idxOran;
+              xVal = menteseX + karmaSag * (zzSagX - menteseX);
+            }
+            return { x: xVal, y: yHesapla(pt.p), p: pt.p, t: pt.t };
+          });
+        } else {
+          zzKoord = zzNoktalar.map((pt, idx) => ({
+            x: zzSolX + (idx / (nZz - 1)) * (zzSagX - zzSolX),
+            y: yHesapla(pt.p),
+            p: pt.p,
+            t: pt.t
+          }));
+        }
 
         const ilkNokta = zzKoord[0];
         const sonNokta = zzKoord[zzKoord.length - 1];
         const sondanOnceki = zzKoord[zzKoord.length - 2];
+        const menteseNokta = (menteseIdx > 0 && menteseIdx < zzKoord.length - 1) ? zzKoord[menteseIdx] : null;
 
-        // İlk noktadan alt eksene dikey noktalı iz düşümü + çentik + dinamik "X gün önce" rozeti
-        const altRozetFont = (9.5 * yaziKat).toFixed(1);
+        // İlk noktadan alt eksene dikey noktalı iz düşümü + çentik + "7G önce" rozeti
+        const altRozetFont = (9.4 * yaziKat).toFixed(1);
         const altRozetBoy = Math.round(17 * yaziKat);
-        const basEtiket = zikzakBaslangicEtiketiUret(zzVeri.baslangicSn, zzVeri.bitisSn, zzVeri.gercekMi);
-        const basRozetGen = Math.max(Math.round(54 * yaziKat), Math.round(basEtiket.length * 5.6 * yaziKat + 12));
+        const basEtiket = zikzakBaslangicEtiketiUret(zzVeri.baslangicSn, zzVeri.bitisSn, zzVeri.gercekMi, zzVeri.islemGunu);
+        const basRozetGen = Math.max(Math.round(50 * yaziKat), Math.round(basEtiket.length * 5.5 * yaziKat + 11));
         parcalar.push(`<line x1="${ilkNokta.x.toFixed(1)}" y1="${ilkNokta.y.toFixed(1)}" x2="${ilkNokta.x.toFixed(1)}" y2="${altY}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="2.5,3.5" opacity="0.8" />`);
         parcalar.push(`<line x1="${ilkNokta.x.toFixed(1)}" y1="${altY - 4}" x2="${ilkNokta.x.toFixed(1)}" y2="${altY + 5}" stroke="#334155" stroke-width="2" />`);
         parcalar.push(`<circle cx="${ilkNokta.x.toFixed(1)}" cy="${altY}" r="3.2" fill="#334155" />`);
         parcalar.push(`<rect x="${(ilkNokta.x - basRozetGen / 2).toFixed(1)}" y="${altY + 7}" width="${basRozetGen}" height="${altRozetBoy}" rx="4.5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />`);
         parcalar.push(`<text x="${ilkNokta.x.toFixed(1)}" y="${(altY + 7 + altRozetBoy * 0.69).toFixed(1)}" text-anchor="middle" font-size="${altRozetFont}" font-weight="800" fill="#334155">${htmlGuvenliYap(basEtiket)}</text>`);
 
+        // "Bugün" Dikey Kesikli Seans Ayracı + Alt Eksen Rozeti
+        if (menteseNokta) {
+          const bugunEtiket = "Bugün";
+          const bugunRozetGen = Math.max(Math.round(43 * yaziKat), Math.round(bugunEtiket.length * 5.6 * yaziKat + 11));
+          parcalar.push(`<line x1="${menteseNokta.x.toFixed(1)}" y1="${ustY}" x2="${menteseNokta.x.toFixed(1)}" y2="${altY}" stroke="#0284c7" stroke-width="1.25" stroke-dasharray="3.5,3.5" opacity="0.55" />`);
+          parcalar.push(`<line x1="${menteseNokta.x.toFixed(1)}" y1="${altY - 3.5}" x2="${menteseNokta.x.toFixed(1)}" y2="${altY + 4.5}" stroke="#0284c7" stroke-width="1.8" />`);
+          parcalar.push(`<circle cx="${menteseNokta.x.toFixed(1)}" cy="${altY}" r="3.0" fill="#0284c7" />`);
+          parcalar.push(`<rect x="${(menteseNokta.x - bugunRozetGen / 2).toFixed(1)}" y="${altY + 7}" width="${bugunRozetGen}" height="${altRozetBoy}" rx="4.5" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1" />`);
+          parcalar.push(`<text x="${menteseNokta.x.toFixed(1)}" y="${(altY + 7 + altRozetBoy * 0.69).toFixed(1)}" text-anchor="middle" font-size="${altRozetFont}" font-weight="800" fill="#075985">${bugunEtiket}</text>`);
+        }
+
         // Son noktadan ("Şimdi") alt eksene ince mavi iz düşümü
         parcalar.push(`<line x1="${sonNokta.x.toFixed(1)}" y1="${sonNokta.y.toFixed(1)}" x2="${sonNokta.x.toFixed(1)}" y2="${altY}" stroke="#0284c7" stroke-width="1.1" stroke-dasharray="2.5,3.5" opacity="0.6" />`);
         parcalar.push(`<circle cx="${sonNokta.x.toFixed(1)}" cy="${altY}" r="2.9" fill="#0284c7" />`);
         parcalar.push(`<text x="${sonNokta.x.toFixed(1)}" y="${(altY + 7 + altRozetBoy * 0.69).toFixed(1)}" text-anchor="middle" font-size="${altRozetFont}" font-weight="800" fill="#0369a1">Şimdi</text>`);
 
-        // Ana Zikzak Çizgisi
-        if (zzKoord.length > 2) {
-          const gecmisNoktalarStr = zzKoord.slice(0, -1).map(k => `${k.x.toFixed(1)},${k.y.toFixed(1)}`).join(" ");
-          parcalar.push(`<polyline points="${gecmisNoktalarStr}" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />`);
+        // Ana Zikzak Çizgisi: Geçmiş 7 gün koyu arduvaz (#334155), Bugün seansı canlı mavi (#0284c7)
+        if (menteseNokta) {
+          const gecmisStr = zzKoord.slice(0, menteseIdx + 1).map(k => `${k.x.toFixed(1)},${k.y.toFixed(1)}`).join(" ");
+          const bugunStr  = zzKoord.slice(menteseIdx).map(k => `${k.x.toFixed(1)},${k.y.toFixed(1)}`).join(" ");
+          parcalar.push(`<polyline points="${gecmisStr}" fill="none" stroke="#334155" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" />`);
+          parcalar.push(`<polyline points="${bugunStr}" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />`);
+        } else {
+          if (zzKoord.length > 2) {
+            const gecmisNoktalarStr = zzKoord.slice(0, -1).map(k => `${k.x.toFixed(1)},${k.y.toFixed(1)}`).join(" ");
+            parcalar.push(`<polyline points="${gecmisNoktalarStr}" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />`);
+          }
+          parcalar.push(`<line x1="${sondanOnceki.x.toFixed(1)}" y1="${sondanOnceki.y.toFixed(1)}" x2="${sonNokta.x.toFixed(1)}" y2="${sonNokta.y.toFixed(1)}" stroke="#0284c7" stroke-width="2.7" stroke-linecap="round" />`);
         }
-        parcalar.push(`<line x1="${sondanOnceki.x.toFixed(1)}" y1="${sondanOnceki.y.toFixed(1)}" x2="${sonNokta.x.toFixed(1)}" y2="${sonNokta.y.toFixed(1)}" stroke="#0284c7" stroke-width="2.7" stroke-linecap="round" />`);
 
         // Zikzak Köşe Düğümleri
         for (let i = 0; i < zzKoord.length - 1; i++) {
           const k = zzKoord[i];
           if (i === 0) {
             parcalar.push(`<circle cx="${k.x.toFixed(1)}" cy="${k.y.toFixed(1)}" r="3.8" fill="#334155" />`);
+          } else if (menteseNokta && i === menteseIdx) {
+            parcalar.push(`<circle cx="${k.x.toFixed(1)}" cy="${k.y.toFixed(1)}" r="3.6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.9" />`);
+          } else if (menteseNokta && i > menteseIdx) {
+            parcalar.push(`<circle cx="${k.x.toFixed(1)}" cy="${k.y.toFixed(1)}" r="3.1" fill="#ffffff" stroke="#0284c7" stroke-width="1.7" />`);
           } else {
             parcalar.push(`<circle cx="${k.x.toFixed(1)}" cy="${k.y.toFixed(1)}" r="3.2" fill="#ffffff" stroke="#334155" stroke-width="1.7" />`);
           }
@@ -3759,7 +3890,7 @@
             metin: metin,
             yGercek: yGercek,
             yEtiket: yGercek,
-            basX: b.anaFiyatMi ? sonNokta.x : Math.min(sondanOnceki.x + 8, sonNokta.x - 6)
+            basX: b.anaFiyatMi ? sonNokta.x : Math.max(sonNokta.x - 28, Math.min(sondanOnceki.x + 8, sonNokta.x - 6))
           };
         });
 
@@ -3787,6 +3918,7 @@
       return {
         svg: svgTam,
         mini: miniSonuc,
+        yediGunFarkHtml: yediGunFarkHtml,
         gercekZikzakMi: zzVeri.gercekMi,
         ustDuvarVarMi: Boolean(ob60.d60 || ob60.r60),
         sonKaleVarMi: sonKaleVarMi
@@ -3809,17 +3941,19 @@
       const altNotEl = document.getElementById("haritaAltNot");
 
       const sonuc = birlesikHaritaSvgUret(kartKaydi);
+      const farkEkHtml = sonuc.yediGunFarkHtml || "";
 
       if (kategori === "acik") {
         const yon = /SHORT/i.test(etiket) ? "SHORT" : "LONG";
-        baslikEl.textContent = `${ad} (${yon}) — Yapı, OB & Pozisyon Haritası`;
+        baslikEl.innerHTML = `${htmlGuvenliYap(`${ad} (${yon}) — Yapı & Poz.`)}${farkEkHtml}`;
       } else if (kategori === "re") {
         const reYon = /RE-SHORT/i.test(etiket) ? "RE-SHORT" : "RE-LONG";
-        baslikEl.textContent = `${ad} (${reYon}) — Yapı, OB & RE Haritası`;
+        baslikEl.innerHTML = `${htmlGuvenliYap(`${ad} (${reYon}) — Yapı & RE`)}${farkEkHtml}`;
       } else {
-        baslikEl.textContent = sonuc.sonKaleVarMi
-          ? `${ad} — Yapı & OB Haritası (15dk + 60dk + 1G)`
-          : `${ad} — Yapı & OB Haritası (15dk + 60dk)`;
+        const bazBaslik = sonuc.sonKaleVarMi
+          ? `${ad} — Yapı & OB [1G]`
+          : `${ad} — Yapı & OB Haritası`;
+        baslikEl.innerHTML = `${htmlGuvenliYap(bazBaslik)}${farkEkHtml}`;
       }
 
       svgAlaniEl.innerHTML = sonuc.svg;
@@ -3829,14 +3963,17 @@
           miniBolumEl.style.display = "none";
         } else {
           miniBolumEl.style.display = "flex";
-          if (miniBaslikEl) miniBaslikEl.textContent = sonuc.mini.baslikMetin || "3 Aylık Konum";
+          if (miniBaslikEl) {
+            if (sonuc.mini.baslikHtml) miniBaslikEl.innerHTML = sonuc.mini.baslikHtml;
+            else miniBaslikEl.textContent = sonuc.mini.baslikMetin || "3 Aylık Konum";
+          }
           if (miniKonumEl) miniKonumEl.textContent = sonuc.mini.konumMetin || "";
           if (miniSvgEl) miniSvgEl.innerHTML = sonuc.mini.html || "";
         }
       }
 
       if (altNotEl) {
-        altNotEl.textContent = "Üst: Yakın Plan (15dk+60dk OB) · Alt: 3 Aylık Konum (OB Doğum Noktalı)";
+        altNotEl.textContent = "Üst: 7 İşlem Günü + Bugün (15dk+60dk OB) · Alt: 3 Aylık Konum (OB Doğumlu)";
       }
     }
 
@@ -4116,7 +4253,7 @@
       if (!ozet.doGetGuncelMi) {
         const bilgi = document.createElement("div");
         bilgi.className = "nakit-serit";
-        bilgi.textContent = "ℹ️ Tüm hesaplanan BIST 30 hisselerinin listelenmesi için Apps Script'te SMC Motor v4.5 kodunu 'Yeni sürüm' olarak dağıtın.";
+        bilgi.textContent = "ℹ️ Tüm hesaplanan BIST 30 hisselerinin listelenmesi için Apps Script'te SMC Motor v4.6 kodunu 'Yeni sürüm' olarak dağıtın.";
         govdeEl.appendChild(bilgi);
       }
 
