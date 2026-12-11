@@ -859,20 +859,20 @@
       background: #f1f5f9;
       display: flex;
       flex-direction: column;
-      transform: translateY(104%);
+      transform: translateX(104%);
       pointer-events: none;
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -6px 0 24px rgba(15, 23, 42, 0.16);
     }
     .tumu-cekmece.acik {
-      transform: translateY(0);
+      transform: translateX(0);
       pointer-events: auto;
     }
     .tumu-cekmece-ust {
-      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 9px 12px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 9px 12px;
       background: #ffffff;
       border-bottom: 1.5px solid #cbd5e1;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-      touch-action: none;
       flex-shrink: 0;
     }
     .tumu-baslik-grup {
@@ -985,6 +985,16 @@
       background: #e0f2fe;
       color: #075985;
       border-color: #0284c7;
+    }
+    .viop-alt-filtre-btn.aktif-artan {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #16a34a;
+    }
+    .viop-alt-filtre-btn.aktif-dusen {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #dc2626;
     }
     .viop-rozet {
       display: inline-flex;
@@ -1169,17 +1179,21 @@
       margin-top: 8px;
     }
     .tumu-sira-btn {
-      flex: 1;
+      flex: 1 1 0;
       background: #f1f5f9;
       color: #334155;
       border: 1.2px solid #cbd5e1;
       border-radius: 9px;
-      padding: 6px 8px;
-      font-size: 12.2px;
+      padding: 6.5px 6px;
+      font-size: 12.1px;
       font-weight: 800;
       cursor: pointer;
       text-align: center;
       line-height: 1.15;
+      white-space: nowrap;
+    }
+    .tumu-sira-btn.sira-btn-sinyal {
+      flex: 1.18 1 0;
     }
     .tumu-sira-btn.aktif {
       background: #0284c7;
@@ -1459,16 +1473,13 @@
     </div>
   </div>
 
-  <!-- TAM EKRAN ÇEKMECE / POP-UP: TÜM BIST 30 HİSSELERİ (AKTİF AL/SAT ÜSTTE + A-Z) -->
+  <!-- YAN SAYFA (SOLA KAYDIRMA İLE AÇILIR): TÜM BIST 30 & VİOP EKRANI -->
   <div id="tumuCekmece" class="tumu-cekmece" aria-hidden="true">
     <div id="tumuCekmeceUst" class="tumu-cekmece-ust">
-      <div class="ozet-cekmece-ust-cubuk">
-        <div class="cekmece-tutamac"></div>
-      </div>
       <div class="ozet-baslik-satir">
         <div class="tumu-baslik-grup">
           <div id="tumuAnaBaslik" class="tumu-ana-baslik">📊 BIST 30 Tümü</div>
-          <div id="tumuAltBilgi" class="tumu-alt-bilgi">Hareket |%| sıralı</div>
+          <div id="tumuAltBilgi" class="tumu-alt-bilgi">İç Dalga Long • Fırsat Sıralı</div>
         </div>
         <div class="ozet-buton-grup" style="gap: 9px;">
           <button type="button" class="ozet-btn ozet-btn-boyut kart-boyut-btn" onclick="kartYaziBoyutuDegistir(event)">Aa</button>
@@ -1476,10 +1487,9 @@
         </div>
       </div>
       <div class="tumu-sira-bar" role="tablist" aria-label="Hisse Sıralama">
-        <button id="siraBtnHareket" type="button" class="tumu-sira-btn aktif" onclick="tumuSiralamaDegistir('hareket', event)">Hareket %</button>
-        <button id="siraBtnDalga"   type="button" class="tumu-sira-btn" onclick="tumuDalgaButonTiklandi(event)">🟢 Long ⇄</button>
-        <button id="siraBtnSinyal"  type="button" class="tumu-sira-btn" onclick="tumuSiralamaDegistir('sinyal', event)">Sinyal</button>
-        <button id="siraBtnViop"    type="button" class="tumu-sira-btn" onclick="tumuViopButonTiklandi(event)">⚡ VİOP</button>
+        <button id="siraBtnDalga"  type="button" class="tumu-sira-btn aktif-long" onclick="tumuDalgaButonTiklandi(event)">🟢 Long ⇄</button>
+        <button id="siraBtnSinyal" type="button" class="tumu-sira-btn sira-btn-sinyal" onclick="tumuSinyalButonTiklandi(event)">🟢 Sinyal: AL ⇄</button>
+        <button id="siraBtnViop"   type="button" class="tumu-sira-btn" onclick="tumuViopButonTiklandi(event)">⚡ VİOP</button>
       </div>
     </div>
     <div id="tumuGovde" class="tumu-icerik-alani">
@@ -1556,9 +1566,12 @@
     let aktifHaritaAnahtar = null;
     let tumuAcikMi = false;
     let tumuHistoryItildiMi = false;
-    let aktifTumuSiralama = "hareket"; // "hareket" | "dalga" | "sinyal" | "viop"
+    let aktifTumuSiralama = "dalga"; // "dalga" | "sinyal" | "viop"
     let aktifDalgaYon = "LONG"; // "LONG" | "SHORT"
-    let aktifViopAltSira = "pozisyon"; // "pozisyon" | "hareket" (Vadeli |%|) | "faiz" (Zımni Yıllık Faiz %)
+    let aktifSinyalYon = "AL"; // "AL" | "SAT"
+    let sinyalYonKayitliMi = false;
+    let aktifViopAltSira = "pozisyon"; // "pozisyon" | "hareket" (Vadeli +% / -%) | "faiz" (Zımni Faiz %)
+    let aktifViopHareketYon = "ARTAN"; // "ARTAN" (+%) | "DUSEN" (-%)
     let aktifPozModalDurum = null;
 
     function yaziBoyutunuUygula(kademe) {
@@ -1660,39 +1673,60 @@
       } catch (_) {}
       try {
         const kSira = localStorage.getItem("TUMU_SIRALAMA_MOD");
-        if (kSira === "hareket" || kSira === "dalga" || kSira === "sinyal" || kSira === "viop") {
+        if (kSira === "dalga" || kSira === "sinyal" || kSira === "viop") {
           aktifTumuSiralama = kSira;
         } else {
-          aktifTumuSiralama = "hareket";
+          aktifTumuSiralama = "dalga";
         }
         const kViopAlt = localStorage.getItem("TUMU_VIOP_ALT_SIRA");
         if (kViopAlt === "pozisyon" || kViopAlt === "hareket" || kViopAlt === "faiz") {
           aktifViopAltSira = kViopAlt;
         }
+        const kViopYon = localStorage.getItem("TUMU_VIOP_HAREKET_YON");
+        if (kViopYon === "ARTAN" || kViopYon === "DUSEN") {
+          aktifViopHareketYon = kViopYon;
+        }
         const kDalga = localStorage.getItem("TUMU_DALGA_YON");
         if (kDalga === "LONG" || kDalga === "SHORT") {
           aktifDalgaYon = kDalga;
+        }
+        const kSinYon = localStorage.getItem("TUMU_SINYAL_YON");
+        if (kSinYon === "AL" || kSinYon === "SAT") {
+          aktifSinyalYon = kSinYon;
+          sinyalYonKayitliMi = true;
         }
       } catch (_) {}
       tumuSiralamaButonlariniGuncelle();
     })();
 
-    function tumuSiralamaButonlariniGuncelle(aktifSinyalSayisi) {
-      const bHar  = document.getElementById("siraBtnHareket");
+    function tumuSiralamaButonlariniGuncelle(alAktifSayisi, satAktifSayisi) {
       const bDal  = document.getElementById("siraBtnDalga");
       const bSin  = document.getElementById("siraBtnSinyal");
       const bViop = document.getElementById("siraBtnViop");
-      if (bHar)  bHar.className  = "tumu-sira-btn" + (aktifTumuSiralama === "hareket" ? " aktif" : "");
       if (bViop) bViop.className = "tumu-sira-btn" + (aktifTumuSiralama === "viop" ? " aktif-viop" : "");
       if (bSin) {
-        if (typeof aktifSinyalSayisi === "number") {
-          bSin.setAttribute("data-aktif-sayi", String(aktifSinyalSayisi));
+        if (typeof alAktifSayisi === "number") {
+          bSin.setAttribute("data-al-sayi", String(alAktifSayisi));
         }
-        const kayitliSayi = parseInt(bSin.getAttribute("data-aktif-sayi") || "0", 10) || 0;
-        bSin.textContent = kayitliSayi > 0 ? `Sinyal (${kayitliSayi})` : "Sinyal";
-        bSin.className = "tumu-sira-btn"
-          + (aktifTumuSiralama === "sinyal" ? " aktif" : "")
-          + (kayitliSayi > 0 ? " canli-sinyal-var" : "");
+        if (typeof satAktifSayisi === "number") {
+          bSin.setAttribute("data-sat-sayi", String(satAktifSayisi));
+        }
+        const alSayi  = parseInt(bSin.getAttribute("data-al-sayi") || "0", 10) || 0;
+        const satSayi = parseInt(bSin.getAttribute("data-sat-sayi") || "0", 10) || 0;
+        const topSayi = alSayi + satSayi;
+        const isAl = (aktifSinyalYon === "AL");
+        const seciliSayi = isAl ? alSayi : satSayi;
+
+        if (aktifTumuSiralama === "sinyal") {
+          const yonIkon = isAl ? "🟢" : "🔴";
+          const sayiEk = seciliSayi > 0 ? ` (${seciliSayi})` : "";
+          bSin.textContent = `${yonIkon} Sinyal: ${aktifSinyalYon}${sayiEk} ⇄`;
+          bSin.className = "tumu-sira-btn sira-btn-sinyal " + (isAl ? "aktif-long" : "aktif-short");
+        } else {
+          const yonIkon = isAl ? "🟢" : "🔴";
+          bSin.textContent = topSayi > 0 ? `Sinyal (${topSayi}) ⇄` : `${yonIkon} Sinyal: ${aktifSinyalYon} ⇄`;
+          bSin.className = "tumu-sira-btn sira-btn-sinyal" + (topSayi > 0 ? " canli-sinyal-var" : "");
+        }
       }
       if (bDal) {
         const isLong = (aktifDalgaYon === "LONG");
@@ -1705,11 +1739,25 @@
       }
     }
 
-    function tumuSiralamaDegistir(mod, ev) {
+    function tumuSinyalButonTiklandi(ev) {
       if (ev) ev.stopPropagation();
-      if (mod !== "hareket" && mod !== "sinyal" && mod !== "viop") return;
-      aktifTumuSiralama = mod;
-      try { localStorage.setItem("TUMU_SIRALAMA_MOD", mod); } catch (_) {}
+      if (aktifTumuSiralama === "sinyal") {
+        aktifSinyalYon = (aktifSinyalYon === "AL") ? "SAT" : "AL";
+        sinyalYonKayitliMi = true;
+      } else {
+        aktifTumuSiralama = "sinyal";
+        const bSin = document.getElementById("siraBtnSinyal");
+        if (bSin) {
+          const alSayi  = parseInt(bSin.getAttribute("data-al-sayi") || "0", 10) || 0;
+          const satSayi = parseInt(bSin.getAttribute("data-sat-sayi") || "0", 10) || 0;
+          if (alSayi > 0 && satSayi === 0) aktifSinyalYon = "AL";
+          else if (satSayi > 0 && alSayi === 0) aktifSinyalYon = "SAT";
+        }
+      }
+      try {
+        localStorage.setItem("TUMU_SIRALAMA_MOD", "sinyal");
+        localStorage.setItem("TUMU_SINYAL_YON", aktifSinyalYon);
+      } catch (_) {}
       tumuSiralamaButonlariniGuncelle();
       if (sonAnaVeriPaketi) {
         tumuListesiniCiz(sonAnaVeriPaketi, null);
@@ -1735,17 +1783,42 @@
 
     function viopAltSiraSec(altMod, ev) {
       if (ev) ev.stopPropagation();
-      aktifViopAltSira = (altMod === "pozisyon" || altMod === "faiz") ? altMod : "hareket";
-      try { localStorage.setItem("TUMU_VIOP_ALT_SIRA", aktifViopAltSira); } catch (_) {}
+      if (altMod === "hareket") {
+        if (aktifViopAltSira === "hareket") {
+          aktifViopHareketYon = (aktifViopHareketYon === "ARTAN") ? "DUSEN" : "ARTAN";
+          try { localStorage.setItem("TUMU_VIOP_HAREKET_YON", aktifViopHareketYon); } catch (_) {}
+        } else {
+          aktifViopAltSira = "hareket";
+          try { localStorage.setItem("TUMU_VIOP_ALT_SIRA", "hareket"); } catch (_) {}
+        }
+      } else {
+        aktifViopAltSira = (altMod === "pozisyon") ? "pozisyon" : "faiz";
+        try { localStorage.setItem("TUMU_VIOP_ALT_SIRA", aktifViopAltSira); } catch (_) {}
+      }
       if (sonAnaVeriPaketi) {
         tumuListesiniCiz(sonAnaVeriPaketi, null);
       }
     }
 
-    function tumuSinyalSekmesiniAc(ev) {
+    function tumuSinyalSekmesiniAc(ev, zorlaYon) {
       if (ev) ev.stopPropagation();
       aktifTumuSiralama = "sinyal";
-      try { localStorage.setItem("TUMU_SIRALAMA_MOD", "sinyal"); } catch (_) {}
+      if (zorlaYon === "AL" || zorlaYon === "SAT") {
+        aktifSinyalYon = zorlaYon;
+        sinyalYonKayitliMi = true;
+      } else {
+        const bSin = document.getElementById("siraBtnSinyal");
+        if (bSin) {
+          const alSayi  = parseInt(bSin.getAttribute("data-al-sayi") || "0", 10) || 0;
+          const satSayi = parseInt(bSin.getAttribute("data-sat-sayi") || "0", 10) || 0;
+          if (satSayi > alSayi) aktifSinyalYon = "SAT";
+          else if (alSayi > 0)  aktifSinyalYon = "AL";
+        }
+      }
+      try {
+        localStorage.setItem("TUMU_SIRALAMA_MOD", "sinyal");
+        localStorage.setItem("TUMU_SINYAL_YON", aktifSinyalYon);
+      } catch (_) {}
       tumuSiralamaButonlariniGuncelle();
       if (sonAnaVeriPaketi) {
         tumuListesiniCiz(sonAnaVeriPaketi, null);
@@ -2344,25 +2417,24 @@
           return (Number(b.gunlukKayit.zamanMs || 0) - Number(a.gunlukKayit.zamanMs || 0)) || a.kod.localeCompare(b.kod, "tr");
         });
 
-      // Hareket % ve Long/Short modlarında sinyaller ayrılmaz; TÜM hisseler tek listede kendi kuralına göre sıralanır
-      let siraliTamListe = islenmis.slice();
-      if (aktifTumuSiralama === "hareket") {
-        const mutlakPct = (v) => (v <= -900 ? -1 : Math.abs(v));
-        siraliTamListe.sort((a, b) => (mutlakPct(b.gunlukPct) - mutlakPct(a.gunlukPct)) || a.kod.localeCompare(b.kod, "tr"));
-      } else if (aktifTumuSiralama === "dalga") {
-        siraliTamListe = siraliTamListe
-          .map(x => {
-            const fSkor = icDalgaFirsatPuaniHesapla(x.veri, x.gunlukPct, aktifDalgaYon);
-            return fSkor === null ? null : Object.assign({}, x, { firsatSkor: fSkor });
-          })
-          .filter(Boolean)
-          .sort((a, b) => (b.firsatSkor - a.firsatSkor) || a.kod.localeCompare(b.kod, "tr"));
+      if (!sinyalYonKayitliMi) {
+        aktifSinyalYon = alarmPusuGrubu.length > 0 ? baskinAktifYon : baskinGecmisYon;
       }
+
+      // İç Dalga Long / Short Fırsat Kalitesi listesini hazırla
+      const siraliTamListe = islenmis
+        .map(x => {
+          const fSkor = icDalgaFirsatPuaniHesapla(x.veri, x.gunlukPct, aktifDalgaYon);
+          return fSkor === null ? null : Object.assign({}, x, { firsatSkor: fSkor });
+        })
+        .filter(Boolean)
+        .sort((a, b) => (b.firsatSkor - a.firsatSkor) || a.kod.localeCompare(b.kod, "tr"));
 
       return {
         toplam: islenmis.length,
         alarmPusuGrubu: alarmPusuGrubu,
         bugunGecmisGrubu: bugunGecmisGrubu,
+        baskinAktifYon: baskinAktifYon,
         baskinGecmisYon: baskinGecmisYon,
         tamListe: siraliTamListe,
         doGetGuncelMi: doGetGuncelMi
@@ -2633,7 +2705,7 @@
             const hapSinif = satMi ? "sinyal-hap-sat" : "sinyal-hap-al";
             const yonEtiket = satMi ? "🔴" : "🟢";
             const yonMetin = satMi ? "SAT" : "AL";
-            return `<span class="on-sayfa-sinyal-hap ${hapSinif}">${yonEtiket} ${htmlGuvenliYap(item.kod)} · ${yonMetin}</span>`;
+            return `<span class="on-sayfa-sinyal-hap ${hapSinif}" onclick="tumuSinyalSekmesiniAc(event, '${yonMetin}')">${yonEtiket} ${htmlGuvenliYap(item.kod)} · ${yonMetin}</span>`;
           }).join("");
           sinyalKutu.innerHTML = `
             <div class="on-sayfa-sinyal-ust">
@@ -4013,20 +4085,22 @@
       const hisseHamZaman = (veri && (veri.hisseZaman || veri.zaman)) || "";
       const sureMetin = hisseHamZaman ? gecenSureMetni(hisseHamZaman) : "";
 
-      tumuSiralamaButonlariniGuncelle(ozet.alarmPusuGrubu.length);
+      const alAktifSayi  = ozet.alarmPusuGrubu.filter(x => x._aktifYon === "AL").length;
+      const satAktifSayi = ozet.alarmPusuGrubu.filter(x => x._aktifYon === "SAT").length;
+      tumuSiralamaButonlariniGuncelle(alAktifSayi, satAktifSayi);
 
       if (baslikEl) {
         baslikEl.textContent = ozet.toplam > 0 ? `📊 BIST 30 Tümü (${ozet.toplam})` : "📊 BIST 30 Tümü";
       }
-      const siraKisaAd = aktifTumuSiralama === "hareket"
-        ? "Tüm Hisseler • Hareket |%|"
-        : (aktifTumuSiralama === "dalga"
-            ? (aktifDalgaYon === "LONG" ? "İç Dalga Long • Fırsat Sıralı" : "İç Dalga Short • Fırsat Sıralı")
-            : (aktifTumuSiralama === "viop"
-                ? (aktifViopAltSira === "pozisyon"
-                    ? "VİOP • Açık Pozisyonlarım"
-                    : (aktifViopAltSira === "faiz" ? "VİOP • Yıllık Zımni Faiz Sıralı" : "VİOP • Sabah Dürbünü & Makas"))
-                : "Aktif & Bugün Sinyal Verenler"));
+      const siraKisaAd = aktifTumuSiralama === "dalga"
+        ? (aktifDalgaYon === "LONG" ? "İç Dalga Long • Fırsat Sıralı" : "İç Dalga Short • Fırsat Sıralı")
+        : (aktifTumuSiralama === "viop"
+            ? (aktifViopAltSira === "pozisyon"
+                ? "VİOP • Genel Piyasa & Pozisyon"
+                : (aktifViopAltSira === "faiz"
+                    ? "VİOP • Pay Vadeli Zımni Faiz"
+                    : (aktifViopHareketYon === "ARTAN" ? "VİOP • Pay Vadeli Artanlar (+%)" : "VİOP • Pay Vadeli Düşenler (-%)")))
+            : `${aktifSinyalYon} Sinyalleri • Aktif & Bugün`);
       if (altBilgiEl) {
         if (hisseHamZaman) {
           altBilgiEl.setAttribute("data-zaman", String(hisseHamZaman));
@@ -4054,7 +4128,7 @@
         return;
       }
 
-      // SEKME 4: ⚡ VİOP (Pozisyon | Vadeli Hareket |%| | Zımni Yıllık Faiz %)
+      // SEKME 3: ⚡ VİOP (Pozisyon | 🟢 Vadeli +% ⇄ | Zımni Faiz %)
       if (aktifTumuSiralama === "viop") {
         const vp = (veri && veri.viopPaket) || (sonAnaVeriPaketi && sonAnaVeriPaketi.viopPaket) || null;
         const vListeHam = (vp && Array.isArray(vp.liste)) ? vp.liste.slice() : [];
@@ -4069,12 +4143,18 @@
           return;
         }
 
+        const artanModMu = (aktifViopHareketYon === "ARTAN");
+        const harBtnEtiket = artanModMu ? "🟢 Vadeli +% ⇄" : "🔴 Vadeli -% ⇄";
+        const harBtnSinif  = aktifViopAltSira === "hareket"
+          ? (artanModMu ? "aktif-artan" : "aktif-dusen")
+          : "";
+
         const filtreBar = document.createElement("div");
         filtreBar.className = "viop-alt-filtre-bar";
         filtreBar.innerHTML = `
           <button type="button" class="viop-alt-filtre-btn viop-btn-poz ${aktifViopAltSira === "pozisyon" ? "aktif" : ""}" onclick="viopAltSiraSec('pozisyon', event)">Pozisyon</button>
-          <button type="button" class="viop-alt-filtre-btn ${aktifViopAltSira === "hareket" ? "aktif" : ""}" onclick="viopAltSiraSec('hareket', event)">Vadeli Hareket |%|</button>
-          <button type="button" class="viop-alt-filtre-btn ${aktifViopAltSira === "faiz" ? "aktif" : ""}" onclick="viopAltSiraSec('faiz', event)">Zımni Yıllık Faiz %</button>
+          <button type="button" class="viop-alt-filtre-btn ${harBtnSinif}" onclick="viopAltSiraSec('hareket', event)">${harBtnEtiket}</button>
+          <button type="button" class="viop-alt-filtre-btn ${aktifViopAltSira === "faiz" ? "aktif" : ""}" onclick="viopAltSiraSec('faiz', event)">Zımni Faiz %</button>
         `;
         govdeEl.appendChild(filtreBar);
 
@@ -4117,51 +4197,8 @@
                   ? `☀️ Canlı Makas & Zımni Faiz (TL Ref: %${vp.referansFaiz || 38} · $ Ref: %${vp.onsReferansFaiz || 4.5})`
                   : "💤 Seans Kapalı · Son Kapanış Verileri"));
 
-        // ALT SEKME 1: POZİSYON (Sadece gerçek açık pozisyonlar; hisse pozisyonu varsa BİST 30 V. en üstte sabit; %100 nakitte boş)
+        // ALT SEKME 1: POZİSYON (En üstte genel piyasa [ONS V. + BİST 30 V.] sabit; altında varsa açık hisse pozisyonları)
         if (aktifViopAltSira === "pozisyon") {
-          if (gercekAcikListesi.length === 0) {
-            const bosPoz = document.createElement("div");
-            bosPoz.className = "nakit-serit";
-            bosPoz.textContent = "⚪ Açık pozisyon bulunmuyor (%100 Nakit)";
-            govdeEl.appendChild(bosPoz);
-          } else {
-            bolumBasligiEkle(govdeEl, seansEtiket, "ilk", vp.sonGuncelleme || "");
-
-            const viopHarita = {};
-            vListeHam.forEach(vd => {
-              if (vd && vd.kod) viopHarita[vd.kod] = vd;
-            });
-
-            // 1) Açık hisse (veya BİST 30) pozisyonu varsa piyasa pusulası olarak en üstte BİST 30 V. gösterilir
-            const bist30GosterilecekMi = (bist30AcikVar || acikHisseKodlari.length > 0) && vEndeks && !vEndeks.bayatMi;
-            if (bist30GosterilecekMi) {
-              govdeEl.appendChild(viopHisseKartiOlustur(vEndeks, spotSozluk, acikPozSozluk));
-            }
-
-            // 2) ONS V. yalnızca gerçek açık ONS pozisyonu varsa gösterilir
-            if (onsAcikVar && vOns && !vOns.bayatMi) {
-              govdeEl.appendChild(viopHisseKartiOlustur(vOns, spotSozluk, acikPozSozluk));
-            }
-
-            // 3) Açık hisse pozisyonlarının VİOP kartları
-            if (acikHisseKodlari.length > 0) {
-              bolumBasligiEkle(govdeEl, `💼 AÇIK HİSSE POZİSYONLARI — VİOP (${acikHisseKodlari.length})`, "", "");
-              acikHisseKodlari.forEach(kod => {
-                const vDetHisse = viopHarita[kod] || null;
-                if (vDetHisse && !vDetHisse.bayatMi) {
-                  govdeEl.appendChild(viopHisseKartiOlustur(vDetHisse, spotSozluk, acikPozSozluk));
-                } else {
-                  const bilgiKart = document.createElement("div");
-                  bilgiKart.className = "nakit-serit";
-                  bilgiKart.textContent = `ℹ️ ${kod} için aktif VİOP kontrat verisi bulunmuyor.`;
-                  govdeEl.appendChild(bilgiKart);
-                }
-              });
-            }
-          }
-        }
-        // ALT SEKME 2 & 3: VADELİ HAREKET |%| veya ZIMNİ YILLIK FAİZ %
-        else {
           bolumBasligiEkle(govdeEl, seansEtiket, "ilk", vp.sonGuncelleme || "");
 
           if (vOns && !vOns.bayatMi) {
@@ -4171,83 +4208,134 @@
             govdeEl.appendChild(viopHisseKartiOlustur(vEndeks, spotSozluk, acikPozSozluk));
           }
 
-          if (aktifViopAltSira === "faiz") {
-            vListeHam.sort((a, b) => {
-              const fa = (a.zimniFaizYillik !== null && a.zimniFaizYillik !== undefined) ? a.zimniFaizYillik : -9999;
-              const fb = (b.zimniFaizYillik !== null && b.zimniFaizYillik !== undefined) ? b.zimniFaizYillik : -9999;
-              return (fb - fa) || a.kod.localeCompare(b.kod, "tr");
+          const viopHarita = {};
+          vListeHam.forEach(vd => {
+            if (vd && vd.kod) viopHarita[vd.kod] = vd;
+          });
+
+          if (acikHisseKodlari.length > 0) {
+            bolumBasligiEkle(govdeEl, `💼 AÇIK HİSSE POZİSYONLARI — VİOP (${acikHisseKodlari.length})`, "", "");
+            acikHisseKodlari.forEach(kod => {
+              const vDetHisse = viopHarita[kod] || null;
+              if (vDetHisse && !vDetHisse.bayatMi) {
+                govdeEl.appendChild(viopHisseKartiOlustur(vDetHisse, spotSozluk, acikPozSozluk));
+              } else {
+                const bilgiKart = document.createElement("div");
+                bilgiKart.className = "nakit-serit";
+                bilgiKart.textContent = `ℹ️ ${kod} için aktif VİOP kontrat verisi bulunmuyor.`;
+                govdeEl.appendChild(bilgiKart);
+              }
+            });
+          } else if (!onsAcikVar && !bist30AcikVar) {
+            const bosPoz = document.createElement("div");
+            bosPoz.className = "nakit-serit";
+            bosPoz.textContent = "⚪ Açık pozisyon bulunmuyor (%100 Nakit)";
+            govdeEl.appendChild(bosPoz);
+          }
+        }
+        // ALT SEKME 2: SADECE PAY VADELİLER — 🟢 ARTANLAR (+%) ⇄ 🔴 DÜŞENLER (-%)
+        else if (aktifViopAltSira === "hareket") {
+          bolumBasligiEkle(govdeEl, seansEtiket, "ilk", vp.sonGuncelleme || "");
+
+          const vSecili = artanModMu
+            ? vListeHam
+                .filter(vd => Number(vd.gunlukYuzde || 0) > 0)
+                .sort((a, b) => (Number(b.gunlukYuzde || 0) - Number(a.gunlukYuzde || 0)) || a.kod.localeCompare(b.kod, "tr"))
+            : vListeHam
+                .filter(vd => Number(vd.gunlukYuzde || 0) < 0)
+                .sort((a, b) => (Number(a.gunlukYuzde || 0) - Number(b.gunlukYuzde || 0)) || a.kod.localeCompare(b.kod, "tr"));
+
+          if (vSecili.length > 0) {
+            const altBaslik = artanModMu
+              ? `🟢 PAY VADELİLER — ARTANLAR +% (${vSecili.length})`
+              : `🔴 PAY VADELİLER — DÜŞENLER -% (${vSecili.length})`;
+            bolumBasligiEkle(govdeEl, altBaslik, "", "");
+            vSecili.forEach(vd => {
+              govdeEl.appendChild(viopHisseKartiOlustur(vd, spotSozluk, acikPozSozluk));
             });
           } else {
-            vListeHam.sort((a, b) => (Math.abs(b.gunlukYuzde || 0) - Math.abs(a.gunlukYuzde || 0)) || a.kod.localeCompare(b.kod, "tr"));
+            const bosHar = document.createElement("div");
+            bosHar.className = "nakit-serit";
+            bosHar.textContent = artanModMu
+              ? "⚪ Şu an artıda (+%) işlem gören pay vadeli kontrat bulunmuyor."
+              : "⚪ Şu an ekside (-%) işlem gören pay vadeli kontrat bulunmuyor.";
+            govdeEl.appendChild(bosHar);
           }
+        }
+        // ALT SEKME 3: SADECE PAY VADELİLER — ZIMNİ YILLIK FAİZ % (YÜKSEKTEN DÜŞÜĞE)
+        else {
+          bolumBasligiEkle(govdeEl, seansEtiket, "ilk", vp.sonGuncelleme || "");
+
+          vListeHam.sort((a, b) => {
+            const fa = (a.zimniFaizYillik !== null && a.zimniFaizYillik !== undefined) ? a.zimniFaizYillik : -9999;
+            const fb = (b.zimniFaizYillik !== null && b.zimniFaizYillik !== undefined) ? b.zimniFaizYillik : -9999;
+            return (fb - fa) || a.kod.localeCompare(b.kod, "tr");
+          });
 
           if (vListeHam.length > 0) {
-            const altBaslik = aktifViopAltSira === "faiz"
-              ? `PAY VADELİLER — ZIMNİ FAİZ YÜKSEKTEN DÜŞÜĞE (${vListeHam.length})`
-              : `PAY VADELİLER — HAREKET |%| SIRALI (${vListeHam.length})`;
-            bolumBasligiEkle(govdeEl, altBaslik, "", "");
+            bolumBasligiEkle(govdeEl, `PAY VADELİLER — ZIMNİ FAİZ YÜKSEKTEN DÜŞÜĞE (${vListeHam.length})`, "", "");
             vListeHam.forEach(vd => {
               govdeEl.appendChild(viopHisseKartiOlustur(vd, spotSozluk, acikPozSozluk));
             });
+          } else {
+            const bosFaiz = document.createElement("div");
+            bosFaiz.className = "nakit-serit";
+            bosFaiz.textContent = "⚪ Pay vadeli kontrat verisi bulunmuyor.";
+            govdeEl.appendChild(bosFaiz);
           }
         }
       }
-      // SEKME 3: SİNYAL (Aktif AL/SAT Sinyalleri + Bugün Sinyal Verenler 4 Alt Grup)
+      // SEKME 2: SİNYAL ⇄ (Seçili Yöne Göre Yalnızca AL veya Yalnızca SAT; STOP ve HEDEF Olanlar İlgili Yönün En Altında)
       else if (aktifTumuSiralama === "sinyal") {
+        const seciliYon = (aktifSinyalYon === "SAT") ? "SAT" : "AL";
+        const karsiYon  = (seciliYon === "AL") ? "SAT" : "AL";
+
+        const yonAktifListe  = ozet.alarmPusuGrubu.filter(x => x._aktifYon === seciliYon);
+        const yonGecmisListe = (ozet.bugunGecmisGrubu || []).filter(x => x._gecmisYon === seciliYon);
+
+        const karsiToplam = ozet.alarmPusuGrubu.filter(x => x._aktifYon === karsiYon).length
+                          + (ozet.bugunGecmisGrubu || []).filter(x => x._gecmisYon === karsiYon).length;
+
         let ilkYazildi = false;
-        if (ozet.alarmPusuGrubu.length > 0) {
-          bolumBasligiEkle(govdeEl, `AKTİF AL / SAT SİNYALLERİ (${ozet.alarmPusuGrubu.length})`, "ilk", "");
-          ozet.alarmPusuGrubu.forEach(item => {
+        if (yonAktifListe.length > 0) {
+          bolumBasligiEkle(govdeEl, `AKTİF ${seciliYon} SİNYALLERİ (${yonAktifListe.length})`, "ilk", "");
+          yonAktifListe.forEach(item => {
             govdeEl.appendChild(hisseKartiOlustur(item));
           });
           ilkYazildi = true;
         }
 
-        if (ozet.bugunGecmisGrubu && ozet.bugunGecmisGrubu.length > 0) {
+        if (yonGecmisListe.length > 0) {
           if (!ilkYazildi) {
             const bilgiYok = document.createElement("div");
             bilgiYok.className = "nakit-serit";
-            bilgiYok.textContent = "⚪ Şu an aktif giriş penceresinde sinyal bulunmuyor.";
+            bilgiYok.textContent = `⚪ Şu an aktif giriş penceresinde ${seciliYon} sinyali bulunmuyor.`;
             govdeEl.appendChild(bilgiYok);
           }
 
-          const gecmisListe = ozet.bugunGecmisGrubu;
-          const alGrup    = gecmisListe.filter(x => x._gecmisDurumSira === 1 && x._gecmisYon === "AL");
-          const satGrup   = gecmisListe.filter(x => x._gecmisDurumSira === 1 && x._gecmisYon === "SAT");
-          const stopGrup  = gecmisListe.filter(x => x._gecmisDurumSira === 2);
-          const hedefGrup = gecmisListe.filter(x => x._gecmisDurumSira === 3);
+          const surenGrup = yonGecmisListe.filter(x => x._gecmisDurumSira === 1);
+          const stopGrup  = yonGecmisListe.filter(x => x._gecmisDurumSira === 2);
+          const hedefGrup = yonGecmisListe.filter(x => x._gecmisDurumSira === 3);
 
-          // Üst Özet Başlığı: BUGÜN SİNYAL VERENLER - 14 + yalnızca sıfırdan büyük olan kalemler
           const dagilimParcalar = [];
-          if (alGrup.length > 0)    dagilimParcalar.push(`AL (${alGrup.length})`);
-          if (satGrup.length > 0)   dagilimParcalar.push(`SAT (${satGrup.length})`);
+          if (surenGrup.length > 0) dagilimParcalar.push(`SÜRÜYOR (${surenGrup.length})`);
           if (stopGrup.length > 0)  dagilimParcalar.push(`STOP (${stopGrup.length})`);
           if (hedefGrup.length > 0) dagilimParcalar.push(`HEDEF (${hedefGrup.length})`);
 
           const anaSerit = document.createElement("div");
           anaSerit.className = "bolum-ayirici bolum-ozet-serit" + (ilkYazildi ? "" : " ilk-bolum");
           anaSerit.innerHTML = `
-            <span class="bolum-baslik-metin">BUGÜN SİNYAL VERENLER - ${gecmisListe.length}</span>
+            <span class="bolum-baslik-metin">BUGÜN ${seciliYon} SİNYALİ VERENLER - ${yonGecmisListe.length}</span>
             ${dagilimParcalar.length > 0 ? `<span class="bolum-dagilim-satir">${htmlGuvenliYap(dagilimParcalar.join(" · "))}</span>` : ""}
           `;
           govdeEl.appendChild(anaSerit);
 
-          // Alt Gruplar: Baskın yön (BİST 30 yönü) önce -> Diğer yön -> STOP OLANLAR -> HEDEFE ULAŞANLAR
-          // Sıfır adetli hiçbir başlık oluşturulmaz; başlıkların solunda ikon veya renkli işaret bulunmaz.
-          const baskinSatMi = (ozet.baskinGecmisYon === "SAT");
-          const altGruplar = baskinSatMi
-            ? [
-                { baslik: "SAT SİNYALLERİ",   liste: satGrup },
-                { baslik: "AL SİNYALLERİ",    liste: alGrup },
-                { baslik: "STOP OLANLAR",     liste: stopGrup },
-                { baslik: "HEDEFE ULAŞANLAR", liste: hedefGrup }
-              ]
-            : [
-                { baslik: "AL SİNYALLERİ",    liste: alGrup },
-                { baslik: "SAT SİNYALLERİ",   liste: satGrup },
-                { baslik: "STOP OLANLAR",     liste: stopGrup },
-                { baslik: "HEDEFE ULAŞANLAR", liste: hedefGrup }
-              ];
+          // Üstte Sürüyor olanlar, en altta ise bu yönde sinyal verip STOP veya HEDEF olmuş tamamlananlar
+          const altGruplar = [
+            { baslik: `${seciliYon} SİNYALLERİ — SÜRÜYOR`, liste: surenGrup },
+            { baslik: `${seciliYon} — STOP OLANLAR`,       liste: stopGrup },
+            { baslik: `${seciliYon} — HEDEFE ULAŞANLAR`,   liste: hedefGrup }
+          ];
 
           altGruplar.forEach(gr => {
             if (!gr.liste || gr.liste.length === 0) return;
@@ -4275,17 +4363,17 @@
         if (!ilkYazildi) {
           const bosSinyal = document.createElement("div");
           bosSinyal.className = "nakit-serit";
-          bosSinyal.textContent = "⚪ Bugün henüz AL / SAT sinyali oluşmadı.";
+          bosSinyal.textContent = karsiToplam > 0
+            ? `⚪ Bugün henüz ${seciliYon} sinyali oluşmadı (${karsiYon} yönündeki ${karsiToplam} kaydı görmek için üstteki Sinyal butonuna tekrar dokunun).`
+            : `⚪ Bugün henüz ${seciliYon} sinyali oluşmadı.`;
           govdeEl.appendChild(bosSinyal);
         }
       }
-      // SEKME 1 & 2: HAREKET % veya İÇ DALGA LONG/SHORT (Sinyaller ayrılmadan tüm hisseler tek listede)
+      // SEKME 1: İÇ DALGA LONG ⇄ SHORT (Fırsat Kalitesi Sıralı)
       else {
         const liste = ozet.tamListe || [];
         if (liste.length > 0) {
-          const baslikMetni = aktifTumuSiralama === "dalga"
-            ? `${aktifDalgaYon === "LONG" ? "🟢 İç Dalga Long — Fırsat Kalitesi" : "🔴 İç Dalga Short — Fırsat Kalitesi"} (${liste.length})`
-            : `📋 Tüm Hisseler — Hareket |%| (${liste.length})`;
+          const baslikMetni = `${aktifDalgaYon === "LONG" ? "🟢 İç Dalga Long — Fırsat Kalitesi" : "🔴 İç Dalga Short — Fırsat Kalitesi"} (${liste.length})`;
           bolumBasligiEkle(govdeEl, baslikMetni, "ilk", "");
           liste.forEach(item => {
             govdeEl.appendChild(hisseKartiOlustur(item));
@@ -4644,40 +4732,100 @@
         govdeBasY = null;
       }, { passive: true });
 
+      // SOL EL DOSTU YATAY KAYDIRMA (Ana Sayfada Sola Kaydır -> Tümü Aç | Tümü'de Sağa Kaydır -> Kapat)
+      // Dikey kaydırma (scroll) ve alttaki Haber Özeti çekmecesiyle çakışmaması için açı kilidi uygulanır.
       const tumuKatman = document.getElementById("tumuCekmece");
-      const tumuUst = document.getElementById("tumuCekmeceUst");
-      let tumuBasY = null;
-      let tumuFarkY = 0;
-      if (tumuKatman && tumuUst) {
-        tumuUst.addEventListener("touchstart", (e) => {
-          if (e.touches.length !== 1) { tumuBasY = null; return; }
-          tumuBasY = e.touches[0].clientY;
-          tumuFarkY = 0;
-          tumuKatman.style.transition = "none";
-        }, { passive: true });
+      let yatayBasX = null;
+      let yatayBasY = null;
+      let yatayBasMs = 0;
+      let yatayKilit = ""; // "" | "dikey" | "yatay"
+      let sonYatayDx = 0;
 
-        tumuUst.addEventListener("touchmove", (e) => {
-          if (tumuBasY === null || e.touches.length !== 1) {
-            tumuBasY = null; tumuFarkY = 0; tumuKatman.style.transform = ""; return;
-          }
-          const fark = e.touches[0].clientY - tumuBasY;
-          if (fark > 0) {
-            tumuFarkY = fark;
-            tumuKatman.style.transform = `translateY(${fark}px)`;
-          }
-        }, { passive: true });
-
-        tumuUst.addEventListener("touchend", () => {
+      const yataySifirla = () => {
+        if (tumuKatman) {
           tumuKatman.style.transition = "";
-          if (tumuFarkY > 75) {
-            tumuCekmeceKapat();
-          } else {
-            tumuKatman.style.transform = "";
+          tumuKatman.style.transform = "";
+        }
+        yatayBasX = null;
+        yatayBasY = null;
+        yatayKilit = "";
+        sonYatayDx = 0;
+      };
+
+      document.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) { yataySifirla(); return; }
+        if (cekmece.classList.contains("acik") || aktifHaritaAnahtar || aktifPozModalDurum) {
+          yatayBasX = null;
+          return;
+        }
+        const hedef = e.target;
+        if (hedef && hedef.closest && hedef.closest("#ozetAltBar, #ozetCekmece, #haritaModal, #pozModal, input, textarea, select")) {
+          yatayBasX = null;
+          return;
+        }
+        yatayBasX = e.touches[0].clientX;
+        yatayBasY = e.touches[0].clientY;
+        yatayBasMs = Date.now();
+        yatayKilit = "";
+        sonYatayDx = 0;
+      }, { passive: true });
+
+      document.addEventListener("touchmove", (e) => {
+        if (yatayBasX === null || e.touches.length !== 1) {
+          if (yatayBasX !== null) yataySifirla();
+          return;
+        }
+        if (yatayKilit === "dikey") return;
+
+        const dx = e.touches[0].clientX - yatayBasX;
+        const dy = e.touches[0].clientY - yatayBasY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (!yatayKilit) {
+          if (absY > 14 && absY > absX * 0.75) {
+            yatayKilit = "dikey";
+            return;
           }
-          tumuBasY = null;
-          tumuFarkY = 0;
-        }, { passive: true });
-      }
+          if (absX >= 18 && absX >= absY * 2.1) {
+            if (!tumuAcikMi && dx < 0) {
+              yatayKilit = "yatay";
+            } else if (tumuAcikMi && dx > 0 && yatayBasX >= 22) {
+              yatayKilit = "yatay";
+              if (tumuKatman) tumuKatman.style.transition = "none";
+            } else {
+              yatayKilit = "dikey";
+              return;
+            }
+          }
+        }
+
+        if (yatayKilit === "yatay") {
+          sonYatayDx = dx;
+          if (tumuAcikMi && tumuKatman && dx > 0) {
+            tumuKatman.style.transform = `translateX(${dx}px)`;
+          }
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", () => {
+        if (yatayBasX === null) return;
+        const kilit = yatayKilit;
+        const dx = sonYatayDx;
+        const gecenMs = Math.max(1, Date.now() - yatayBasMs);
+        const hizliMi = Math.abs(dx) >= 48 && gecenMs <= 260;
+        yataySifirla();
+
+        if (kilit === "yatay") {
+          if (!tumuAcikMi && (dx <= -68 || (dx <= -48 && hizliMi))) {
+            tumuCekmeceAc();
+          } else if (tumuAcikMi && (dx >= 68 || (dx >= 48 && hizliMi))) {
+            tumuCekmeceKapat();
+          }
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchcancel", yataySifirla, { passive: true });
     })();
 
 
